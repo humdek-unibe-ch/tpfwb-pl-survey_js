@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Plugin developers and technical operators.
 Status: active.
 Applies to: `@tpfwb/pl-survey_js-mobile` >= 0.1.0 (mobile renderer contract `MOBILE_RENDERER_VERSION` 0.4.0 for uploads, permissions, device storage, navigate and ui — required, not degraded; bridge protocol 3).
-Last verified: 2026-12-17 (submit sends `pagePrompt()` as `prompt`; `@tpfwb/shared` 0.1.3); 2026-12-12 (rebrand package version 0.1.0); 2026-12-10 (plugin texts through the optional `host.text`, `INIT` texts without English in the WebView; task `2026-12-04-text-store` part 7); 2026-12-08 (architecture cleanup part 4: ESLint exception list empty; `stripHtmlToText` from plugin-sdk); 2026-12-08 (structure checks: ESLint layer rules, task `2026-12-07-structure-checks`); 2026-12-05 (no host degrade paths; required host features); 2026-12-04 (guest secrets only as declared headers); 2026-12-03 (guest key and claim token); the rest 2026-12-01.
+Last verified: 2026-12-21 (custom-question host texts in `INIT`); 2026-12-17 (submit sends `pagePrompt()` as `prompt`; `@tpfwb/shared` 0.1.3); 2026-12-12 (rebrand package version 0.1.0); 2026-12-10 (plugin texts through the optional `host.text`, `INIT` texts without English in the WebView; task `2026-12-04-text-store` part 7); 2026-12-08 (architecture cleanup part 4: ESLint exception list empty; `stripHtmlToText` from plugin-sdk); 2026-12-08 (structure checks: ESLint layer rules, task `2026-12-07-structure-checks`); 2026-12-05 (no host degrade paths; required host features); 2026-12-04 (guest secrets only as declared headers); 2026-12-03 (guest key and claim token); the rest 2026-12-01.
 Source of truth: `mobile/src/`, the WebView runtime bundle, `@tpfwb/shared` `plugin-sdk`, and the host `tpfwb-mobile`.
 
 The mobile renderer hosts the **official SurveyJS web runtime**
@@ -217,10 +217,12 @@ resolved). An older app passes only `values` (`values.language`,
   `survey-core`, no Leaflet). The GPX answer shows no map in the app (Leaflet
   and online tiles stay web-only; open point F442 in `findings.md` of
   `tpfwb-concepts`). Rich text is a plain text box (the host's
-  editor is web-only). The texts of these questions (record, stop, choose a
+  editor is web-only).   The texts of these questions (record, stop, choose a
   file, the video's watch message, ...) are localizable question properties
   with English defaults; the author translates them in the Creator's
-  Translation tab and the WebView shows them in the page's language. The app
+  Translation tab and the WebView shows them in the page's language. An empty
+  author text shows the host text from `INIT.texts.customQuestions`
+  (`mobile.custom_question.*`), else the English default. The app
   gives plugins no feature flags, so the WebView registers all four types: a published survey only holds a type the designer
   offered while its flag was on. A flag switched off later hides the type on
   web but not in the app. Before a recording the WebView asks the shell, which
