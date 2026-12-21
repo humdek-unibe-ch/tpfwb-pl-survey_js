@@ -9,6 +9,7 @@ SPDX-License-Identifier: MPL-2.0
  */
 
 import type { IGpxTrack } from './gpx';
+import { customText } from './texts';
 
 export async function renderGpxMap(mapEl: HTMLElement, track: IGpxTrack): Promise<void> {
     if (typeof window === 'undefined' || track.sampledPoints.length === 0) return;
@@ -38,6 +39,6 @@ export async function renderGpxMap(mapEl: HTMLElement, track: IGpxTrack): Promis
             .addTo(map);
         map.fitBounds(line.getBounds());
     } catch {
-        mapEl.textContent = 'Leaflet map unavailable.';
+        mapEl.textContent = customText({}, 'leafletMapUnavailable');
     }
 }

@@ -70,6 +70,12 @@ import { getWebHostServices } from '@tpfwb/shared/plugin-sdk';
 import { applyMantineSurveyDefaults } from '../theme/surveyDefaults';
 import { surveyLocaleOf } from './surveyLocale';
 import { customQuestionOptions } from '../custom-questions/customQuestionFlags';
+import {
+    CUSTOM_QUESTION_TEXTS,
+    customQuestionTextKey,
+    setCustomQuestionTexts,
+    type TCustomQuestionText,
+} from '../custom-questions/texts';
 
 type TPluginStyleSection = {
     id: number;
@@ -164,6 +170,15 @@ export function SurveyRuntime({
     pageModal,
 }: ISurveyJsStyleProps): React.ReactElement | null {
     const runtimeSection = section ?? style;
+    const hostCustomTexts: Partial<Record<TCustomQuestionText, string>> = {};
+    for (const key of Object.keys(CUSTOM_QUESTION_TEXTS) as TCustomQuestionText[]) {
+        const manifestKey = customQuestionTextKey(key);
+        const value = runtimeText(manifestKey, CUSTOM_QUESTION_TEXTS[key]);
+        if (value !== manifestKey && value !== 'tpfwb-pl-survey_js.' + manifestKey) {
+            hostCustomTexts[key] = value;
+        }
+    }
+    setCustomQuestionTexts(hostCustomTexts);
     // The survey's id; `survey_js` / `survey-js` (holding the key) in pages published before 0.4.0. The server takes either.
     const surveyIdentifier = useMemo(
         () => extractFieldString(runtimeSection, 'survey_id')

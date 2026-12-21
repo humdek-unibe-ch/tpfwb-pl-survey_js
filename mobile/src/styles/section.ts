@@ -15,6 +15,43 @@ SPDX-License-Identifier: MPL-2.0
 
 import { sectionText } from '../runtime/lifecycle';
 
+/** Property names of `CUSTOM_QUESTION_TEXTS`; kept here so mobile tsc does not pull the web question code. */
+const CUSTOM_QUESTION_TEXT_KEYS = [
+    'recordText',
+    'recordAgainText',
+    'stopText',
+    'readyText',
+    'chooseFileText',
+    'chooseAnotherFileText',
+    'noFileText',
+    'requiredWatchMessage',
+    'recording',
+    'saving',
+    'recorded',
+    'uploading',
+    'uploadFailed',
+    'parseFailed',
+    'trackSummary',
+    'recordingUnavailable',
+    'microphoneError',
+    'microphoneDenied',
+    'microphoneBlocked',
+    'appTooOld',
+    'appNotReady',
+    'noVideoUrl',
+    'leafletMapUnavailable',
+    'fileUploadFailed',
+    'fileReadFailed',
+    'fileUploadNeedsNewerApp',
+    'fileTooLarge',
+] as const;
+
+type TCustomQuestionText = (typeof CUSTOM_QUESTION_TEXT_KEYS)[number];
+
+function customQuestionTextKey(key: TCustomQuestionText): string {
+    return 'custom_question.' + key.replace(/[A-Z]/g, (letter) => '_' + letter.toLowerCase());
+}
+
 export interface ISectionLike {
     id?: number;
     fields?: Record<string, unknown>;
@@ -64,6 +101,8 @@ export interface ISurveyTexts extends ISectionTexts {
     loadingLabel: string;
     sendingLabel: string;
     sessionExpiredReopen: string;
+    /** Host texts of the custom questions, keyed like `CUSTOM_QUESTION_TEXTS`. */
+    customQuestions?: Partial<Record<TCustomQuestionText, string>>;
 }
 
 /** The host prefixes nothing on mobile: a plugin names its texts in full. */
@@ -98,6 +137,33 @@ export const MOBILE_TEXT_DEFAULTS = {
     'mobile.needs_permissions': 'SurveyJS needs host permission requests (update the TPF Workbench mobile app).',
     'mobile.needs_uploads': 'SurveyJS needs host file uploads (update the TPF Workbench mobile app).',
     'mobile.needs_storage': 'SurveyJS needs plugin storage on the device (update the TPF Workbench mobile app).',
+    'mobile.custom_question.record_text': 'Record',
+    'mobile.custom_question.record_again_text': 'Record again',
+    'mobile.custom_question.stop_text': 'Stop',
+    'mobile.custom_question.ready_text': 'Ready to record.',
+    'mobile.custom_question.choose_file_text': 'Choose a GPX file',
+    'mobile.custom_question.choose_another_file_text': 'Choose another file',
+    'mobile.custom_question.no_file_text': 'No file chosen',
+    'mobile.custom_question.required_watch_message': 'Please watch the entire mandatory video segment before continuing.',
+    'mobile.custom_question.recording': 'Recording… {{time}}',
+    'mobile.custom_question.saving': 'Saving the recording…',
+    'mobile.custom_question.recorded': 'Recorded ({{time}}).',
+    'mobile.custom_question.uploading': 'Uploading…',
+    'mobile.custom_question.upload_failed': 'Upload failed: {{reason}}',
+    'mobile.custom_question.parse_failed': 'This is not a readable GPX file: {{reason}}',
+    'mobile.custom_question.track_summary': '{{points}} GPS points · sampled {{sampled}} · {{distance}}',
+    'mobile.custom_question.recording_unavailable': 'Recording is not available here.',
+    'mobile.custom_question.microphone_error': 'The microphone could not be used: {{reason}}',
+    'mobile.custom_question.microphone_denied': 'Recording needs access to the microphone.',
+    'mobile.custom_question.microphone_blocked': 'Allow the microphone for this app in the settings, then record again.',
+    'mobile.custom_question.app_too_old': 'Recording needs a newer version of the app.',
+    'mobile.custom_question.app_not_ready': 'The app is not ready yet. Please try again.',
+    'mobile.custom_question.no_video_url': 'No video URL configured.',
+    'mobile.custom_question.leaflet_map_unavailable': 'Leaflet map unavailable.',
+    'mobile.custom_question.file_upload_failed': 'The file could not be uploaded.',
+    'mobile.custom_question.file_read_failed': 'The file could not be read.',
+    'mobile.custom_question.file_upload_needs_newer_app': 'File uploads need a newer version of the app.',
+    'mobile.custom_question.file_too_large': 'The file is too large (at most {{max}} MB).',
 } as const;
 
 export type TMobileTextKey = keyof typeof MOBILE_TEXT_DEFAULTS;
@@ -150,7 +216,17 @@ export function buildSurveyTexts(section: ISectionLike | undefined, host: ITextH
         loadingLabel: text('mobile.loading'),
         sendingLabel: text('mobile.sending'),
         sessionExpiredReopen: text('mobile.session_expired_reopen'),
+        customQuestions: customQuestionHostTexts(host),
     };
+}
+
+function customQuestionHostTexts(host: ITextHost | null): Partial<Record<TCustomQuestionText, string>> {
+    const out: Partial<Record<TCustomQuestionText, string>> = {};
+    for (const key of CUSTOM_QUESTION_TEXT_KEYS) {
+        const mobileKey = ('mobile.' + customQuestionTextKey(key)) as TMobileTextKey;
+        out[key] = hostText(host, mobileKey);
+    }
+    return out;
 }
 
 export function extractFieldString(section: ISectionLike | undefined, key: string): string | null {

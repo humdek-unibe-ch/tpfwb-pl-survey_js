@@ -18,6 +18,7 @@ import {
     type THostToWebviewMessage,
     type TWebviewToHostMessage,
 } from '../../bridge/messages';
+import { customText } from '../../../../frontend/src/custom-questions/texts';
 
 /** What the host needs to save the answers so far before an upload. */
 export interface IUploadProgress {
@@ -47,7 +48,7 @@ function readBase64(file: File): Promise<string> {
             const result = typeof reader.result === 'string' ? reader.result : '';
             resolve(result.slice(result.indexOf(',') + 1));
         };
-        reader.onerror = () => reject(new Error('The file could not be read.'));
+        reader.onerror = () => reject(new Error(customText({}, 'fileReadFailed')));
         reader.readAsDataURL(file);
     });
 }
@@ -59,9 +60,9 @@ export function createHostCalls(post: (message: TWebviewToHostMessage) => void, 
 
     return {
         async upload(progress, questionName, file) {
-            if (uploadMaxBytes <= 0) throw new Error('File uploads need a newer version of the app.');
+            if (uploadMaxBytes <= 0) throw new Error(customText({}, 'fileUploadNeedsNewerApp'));
             if (file.size > uploadMaxBytes) {
-                throw new Error(`The file is too large (at most ${Math.floor(uploadMaxBytes / (1024 * 1024))} MB).`);
+                throw new Error(customText({}, 'fileTooLarge', { max: String(Math.floor(uploadMaxBytes / (1024 * 1024))) }));
             }
             const base64 = await readBase64(file);
             const requestId = nextId();

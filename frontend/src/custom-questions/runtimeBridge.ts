@@ -22,7 +22,7 @@ import type { IUploadedFile } from '../api/surveys';
 import type { IGpxTrack } from './gpx';
 import { mountGpxQuestion } from './gpx';
 import { mountMicrophoneQuestion } from './microphone';
-import type { TRecordingRefusal } from './texts';
+import { customText, type TRecordingRefusal } from './texts';
 import { mountVideoQuestion } from './video';
 
 export interface IRuntimeFileBridge {
@@ -43,7 +43,7 @@ export interface IRuntimeFileBridge {
  */
 export function uploadErrorMessage(error: unknown): string {
     const body = (error as { body?: { message?: unknown } } | null)?.body;
-    return typeof body?.message === 'string' && body.message !== '' ? body.message : 'The file could not be uploaded.';
+    return typeof body?.message === 'string' && body.message !== '' ? body.message : customText({}, 'fileUploadFailed');
 }
 
 /**

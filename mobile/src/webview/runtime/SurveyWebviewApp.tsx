@@ -35,7 +35,7 @@ import { Survey } from 'survey-react-ui';
 
 import { registerGpxQuestion } from '../../../../frontend/src/custom-questions/gpx';
 import { registerMicrophoneQuestion } from '../../../../frontend/src/custom-questions/microphone';
-import type { TRecordingRefusal } from '../../../../frontend/src/custom-questions/texts';
+import { setCustomQuestionTexts, type TRecordingRefusal } from '../../../../frontend/src/custom-questions/texts';
 import { registerRichTextQuestion } from '../../../../frontend/src/custom-questions/richText';
 import { registerCustomQuestionRuntime } from '../../../../frontend/src/custom-questions/runtimeBridge';
 import { registerVideoQuestion } from '../../../../frontend/src/custom-questions/video';
@@ -140,6 +140,7 @@ export function SurveyWebviewApp(): React.ReactElement {
             case 'INIT':
                 textsRef.current = message.texts;
                 setTexts(message.texts);
+                setCustomQuestionTexts(message.texts.customQuestions ?? {});
                 localeRef.current = message.locale;
                 colorSchemeRef.current = message.theme ?? 'light';
                 applyColorScheme(null, colorSchemeRef.current);

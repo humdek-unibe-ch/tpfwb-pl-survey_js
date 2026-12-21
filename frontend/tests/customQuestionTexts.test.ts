@@ -3,12 +3,12 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { ComponentCollection, Model, Serializer } from 'survey-core';
 import { registerGpxQuestion, mountGpxQuestion } from '../src/custom-questions/gpx';
 import { registerMicrophoneQuestion, mountMicrophoneQuestion } from '../src/custom-questions/microphone';
 import { registerVideoQuestion } from '../src/custom-questions/video';
-import { AUTHOR_TEXTS, customText } from '../src/custom-questions/texts';
+import { AUTHOR_TEXTS, customText, setCustomQuestionTexts } from '../src/custom-questions/texts';
 
 /**
  * The plugin questions' button labels and hints are localizable properties:
@@ -17,6 +17,7 @@ import { AUTHOR_TEXTS, customText } from '../src/custom-questions/texts';
  * author's, the English one is shown.
  */
 describe('plugin question texts', () => {
+    afterEach(() => setCustomQuestionTexts({}));
     registerVideoQuestion({ componentCollection: ComponentCollection, serializer: Serializer });
     registerGpxQuestion({ componentCollection: ComponentCollection, serializer: Serializer });
     registerMicrophoneQuestion({ componentCollection: ComponentCollection, serializer: Serializer });

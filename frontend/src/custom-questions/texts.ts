@@ -8,7 +8,8 @@ import type { Serializer as SerializerType } from 'survey-core';
  * The texts the custom questions show, in English. The author texts
  * (`AUTHOR_TEXTS`) are localizable question properties: the author translates
  * them in the Creator's Translation tab like any title, and the survey shows
- * them in the page's language. An empty one shows the English text here.
+ * them in the page's language. An empty one shows the host text, else the
+ * English text here.
  */
 export const CUSTOM_QUESTION_TEXTS = {
     recordText: 'Record',
@@ -19,23 +20,40 @@ export const CUSTOM_QUESTION_TEXTS = {
     chooseAnotherFileText: 'Choose another file',
     noFileText: 'No file chosen',
     requiredWatchMessage: 'Please watch the entire mandatory video segment before continuing.',
-    recording: 'Recording… {time}',
+    recording: 'Recording… {{time}}',
     saving: 'Saving the recording…',
-    recorded: 'Recorded ({time}).',
+    recorded: 'Recorded ({{time}}).',
     uploading: 'Uploading…',
-    uploadFailed: 'Upload failed: {reason}',
-    parseFailed: 'This is not a readable GPX file: {reason}',
-    trackSummary: '{points} GPS points · sampled {sampled} · {distance}',
+    uploadFailed: 'Upload failed: {{reason}}',
+    parseFailed: 'This is not a readable GPX file: {{reason}}',
+    trackSummary: '{{points}} GPS points · sampled {{sampled}} · {{distance}}',
     recordingUnavailable: 'Recording is not available here.',
-    microphoneError: 'The microphone could not be used: {reason}',
+    microphoneError: 'The microphone could not be used: {{reason}}',
     microphoneDenied: 'Recording needs access to the microphone.',
     microphoneBlocked: 'Allow the microphone for this app in the settings, then record again.',
     appTooOld: 'Recording needs a newer version of the app.',
     appNotReady: 'The app is not ready yet. Please try again.',
     noVideoUrl: 'No video URL configured.',
+    leafletMapUnavailable: 'Leaflet map unavailable.',
+    fileUploadFailed: 'The file could not be uploaded.',
+    fileReadFailed: 'The file could not be read.',
+    fileUploadNeedsNewerApp: 'File uploads need a newer version of the app.',
+    fileTooLarge: 'The file is too large (at most {{max}} MB).',
 } as const;
 
 export type TCustomQuestionText = keyof typeof CUSTOM_QUESTION_TEXTS;
+
+let hostTexts: Partial<Record<TCustomQuestionText, string>> = {};
+
+/** Host texts of the current survey, in the visitor's language. Missing keys keep the English default. */
+export function setCustomQuestionTexts(texts: Partial<Record<TCustomQuestionText, string>>): void {
+    hostTexts = { ...texts };
+}
+
+/** Manifest key of a custom-question text (`custom_question.uploading`). */
+export function customQuestionTextKey(key: TCustomQuestionText): string {
+    return 'custom_question.' + key.replace(/[A-Z]/g, (letter) => '_' + letter.toLowerCase());
+}
 
 /** Why the host refused a recording before it started; the question shows the matching text. */
 export type TRecordingRefusal = 'denied' | 'blocked' | 'appTooOld' | 'appNotReady';
@@ -73,11 +91,14 @@ export function addAuthorTexts(serializer: typeof SerializerType, className: 'vi
 
 /**
  * A text to show: the author's text in the survey's language (SurveyJS falls
- * back to the default language), else the English text. `{name}` placeholders
- * are filled from `values`.
+ * back to the default language), else the host text, else the English text.
+ * `{{name}}` and `{name}` placeholders are filled from `values`.
  */
 export function customText(question: ITextSource, key: TCustomQuestionText, values: Record<string, string> = {}): string {
     const authored = question.getLocalizableStringText?.(key) ?? '';
-    const text = authored.trim() !== '' ? authored : CUSTOM_QUESTION_TEXTS[key];
-    return text.replace(/\{(\w+)\}/g, (match, name: string) => values[name] ?? match);
+    const hosted = hostTexts[key] ?? '';
+    const text = authored.trim() !== '' ? authored : hosted.trim() !== '' ? hosted : CUSTOM_QUESTION_TEXTS[key];
+    return text
+        .replace(/\{\{\s*(\w+)\s*\}\}/g, (match, name: string) => values[name] ?? match)
+        .replace(/\{(\w+)\}/g, (match, name: string) => values[name] ?? match);
 }
