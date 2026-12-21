@@ -75,12 +75,15 @@ final class SurveyResponseService
                 throw new SurveySubmissionRejectedException(
                     SurveySubmissionRejectedException::REASON_EDIT_NOT_FOUND,
                     sprintf('No submitted response "%s" to edit.', (string) $candidate),
+                    'server.edit_target_not_found',
+                    ['response' => (string) $candidate],
                 );
             }
             if (!$known->belongsTo($userId, $guestKey, $claim)) {
                 throw new SurveySubmissionRejectedException(
                     SurveySubmissionRejectedException::REASON_EDIT_FORBIDDEN,
                     'You do not own the response being edited.',
+                    'server.edit_forbidden',
                 );
             }
             $existing = $known;
@@ -138,6 +141,7 @@ final class SurveyResponseService
             throw new SurveySubmissionRejectedException(
                 SurveySubmissionRejectedException::REASON_AUTH_REQUIRED,
                 'Once-per-user / scheduled survey submissions require an authenticated session or a visitor cookie.',
+                'server.once_needs_session',
             );
         }
 
@@ -154,12 +158,16 @@ final class SurveyResponseService
             throw new SurveySubmissionRejectedException(
                 SurveySubmissionRejectedException::REASON_ONCE_PER_USER,
                 sprintf('Survey "%s" already submitted by this user.', $survey->getSurveyId()),
+                'server.already_submitted_once',
+                ['survey' => $survey->getSurveyId()],
             );
         }
 
         throw new SurveySubmissionRejectedException(
             SurveySubmissionRejectedException::REASON_WINDOW_EXHAUSTED,
             sprintf('Survey "%s" already submitted by this user in the current window.', $survey->getSurveyId()),
+            'server.already_submitted_in_window',
+            ['survey' => $survey->getSurveyId()],
         );
     }
 

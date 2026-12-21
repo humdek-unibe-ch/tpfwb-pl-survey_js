@@ -42,15 +42,37 @@ final class SurveySubmissionRejectedException extends \RuntimeException
      */
     public const REASON_EDIT_FORBIDDEN = 'edit_forbidden';
 
+    /**
+     * @param array<string, string> $textParams
+     */
     public function __construct(
         public readonly string $reason,
         string $message,
+        public readonly string $textKey = '',
+        public readonly array $textParams = [],
     ) {
         parent::__construct($message);
     }
 
     public static function startedElsewhere(): self
     {
-        return new self(self::REASON_STARTED_ELSEWHERE, 'This response was started on another device or by someone else.');
+        return new self(
+            self::REASON_STARTED_ELSEWHERE,
+            'This response was started on another device or by someone else.',
+            'server.response_started_elsewhere',
+        );
+    }
+
+    public function catalogueKey(): string
+    {
+        return $this->textKey !== '' ? $this->textKey : match ($this->reason) {
+            self::REASON_ONCE_PER_USER => 'server.already_submitted_once',
+            self::REASON_WINDOW_EXHAUSTED => 'server.already_submitted_in_window',
+            self::REASON_AUTH_REQUIRED => 'server.once_needs_session',
+            self::REASON_STARTED_ELSEWHERE => 'server.response_started_elsewhere',
+            self::REASON_EDIT_NOT_FOUND => 'server.edit_target_not_found',
+            self::REASON_EDIT_FORBIDDEN => 'server.edit_forbidden',
+            default => 'server.not_found',
+        };
     }
 }

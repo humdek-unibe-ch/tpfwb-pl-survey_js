@@ -22,12 +22,12 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 #[AllowMockObjectsWithoutExpectations]
 final class SurveyJsApiTest extends TestCase
 {
-    /** @var list<array{error: string, status: int, data: mixed, validation: list<string>|null, message: string|null}> */
+    /** @var list<array{error: string, status: int, data: mixed, validation: list<string>|null, message: string|null, message_key: string|null}> */
     private array $errors = [];
 
     public function testARefusalCarriesItsReasonAsData(): void
     {
-        $reply = $this->replies()->failure('already_submitted_once', 'Already answered.', 409, 'already_submitted_once');
+        $reply = $this->replies()->failure('already_submitted_once', 'server.already_submitted_once', 409, 'already_submitted_once');
 
         self::assertSame(409, $reply->getStatusCode());
         self::assertSame(['reason' => 'already_submitted_once'], $this->errors[0]['data']);
@@ -100,7 +100,7 @@ final class SurveyJsApiTest extends TestCase
 
         self::assertSame(400, $reply?->getStatusCode());
         self::assertSame('body_not_json', $this->errors[0]['error']);
-        self::assertSame('The request body is not JSON.', $this->errors[0]['message']);
+        self::assertSame('tpfwb-pl-survey_js.server.body_not_json', $this->errors[0]['message_key']);
     }
 
     public function testEveryShippedSchemaIsValidJson(): void
@@ -124,8 +124,8 @@ final class SurveyJsApiTest extends TestCase
             static fn (mixed $data = null, ?string $schema = null, int $status = 200): JsonResponse => new JsonResponse(['data' => $data], $status),
         );
         $formatter->method('formatError')->willReturnCallback(
-            function (string $error, int $status = 400, mixed $data = null, ?array $validation = null, array $meta = [], ?string $message = null): JsonResponse {
-                $this->errors[] = ['error' => $error, 'status' => $status, 'data' => $data, 'validation' => $validation, 'message' => $message];
+            function (string $error, int $status = 400, mixed $data = null, ?array $validation = null, array $meta = [], ?string $message = null, ?string $messageKey = null): JsonResponse {
+                $this->errors[] = ['error' => $error, 'status' => $status, 'data' => $data, 'validation' => $validation, 'message' => $message, 'message_key' => $messageKey];
                 return new JsonResponse(['error' => $error, 'data' => $data], $status);
             },
         );

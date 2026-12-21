@@ -31,15 +31,25 @@ final class SurveyJsReplies
         return $this->into($response, $this->formatter->formatSuccess($data, null, $status, false, true));
     }
 
+    public const TEXT_PREFIX = 'tpfwb-pl-survey_js.';
+
     /**
-     * An error answer: `$error` is the code clients branch on (`ServiceException::CODE_PATTERN`), `$message` the
-     * text a person reads. `$reason` is the `data.reason` the plugin's clients read.
+     * An error answer: `$error` is the code clients branch on (`ServiceException::CODE_PATTERN`), `$messageKey` the
+     * plugin text (without the plugin id; the host prefixes it). `$reason` is the `data.reason` the plugin's clients read.
+     *
+     * @param array<string, mixed> $messageParams
      */
-    public function failure(string $error, string $message, int $status, ?string $reason = null, ?JsonResponse $response = null, mixed $data = null): JsonResponse
+    public function failure(string $error, string $messageKey, int $status, ?string $reason = null, ?JsonResponse $response = null, mixed $data = null, array $messageParams = []): JsonResponse
     {
         $data ??= $reason !== null ? ['reason' => $reason] : null;
 
-        return $this->into($response, $this->formatter->formatError($error, $status, $data, message: $message));
+        return $this->into($response, $this->formatter->formatError(
+            $error,
+            $status,
+            $data,
+            messageKey: self::TEXT_PREFIX . $messageKey,
+            messageParams: $messageParams,
+        ));
     }
 
     /** The error answer for a refused service call: its code, and its catalogue text or its fixed text. */
@@ -68,10 +78,20 @@ final class SurveyJsReplies
             return null;
         }
         if ($errors === ['The request body is not JSON.']) {
-            return $this->into($response, $this->formatter->formatError('body_not_json', Response::HTTP_BAD_REQUEST, message: 'The request body is not JSON.'));
+            return $this->into($response, $this->formatter->formatError(
+                'body_not_json',
+                Response::HTTP_BAD_REQUEST,
+                messageKey: self::TEXT_PREFIX . 'server.body_not_json',
+            ));
         }
 
-        return $this->into($response, $this->formatter->formatError('request_invalid', Response::HTTP_BAD_REQUEST, null, $errors, message: 'Invalid request'));
+        return $this->into($response, $this->formatter->formatError(
+            'request_invalid',
+            Response::HTTP_BAD_REQUEST,
+            null,
+            $errors,
+            messageKey: self::TEXT_PREFIX . 'server.request_invalid',
+        ));
     }
 
     private function into(?JsonResponse $response, JsonResponse $envelope): JsonResponse

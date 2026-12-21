@@ -30,7 +30,7 @@ final class SurveyJsRepliesTest extends TestCase
         self::assertSame(400, $reply?->getStatusCode());
         $body = $this->body($reply);
         self::assertSame('body_not_json', $body['error']);
-        self::assertSame('The request body is not JSON.', $body['message']);
+        self::assertSame('tpfwb-pl-survey_js.server.body_not_json', $body['message_key']);
     }
 
     public function testSchemaErrorsCarryTheirCodeAndList(): void
@@ -38,30 +38,32 @@ final class SurveyJsRepliesTest extends TestCase
         $body = $this->body($this->replies()->invalid(['answers: required']));
 
         self::assertSame('request_invalid', $body['error']);
-        self::assertSame('Invalid request', $body['message']);
+        self::assertSame('tpfwb-pl-survey_js.server.request_invalid', $body['message_key']);
         self::assertSame(['answers: required'], $body['validation']);
     }
 
     public function testARefusalCarriesCodeTextAndReason(): void
     {
-        $body = $this->body($this->replies()->failure('already_submitted_once', 'Already answered.', 409, 'already_submitted_once'));
+        $body = $this->body($this->replies()->failure('already_submitted_once', 'server.already_submitted_once', 409, 'already_submitted_once', messageParams: ['survey' => 'SV_1']));
 
         self::assertSame('already_submitted_once', $body['error']);
-        self::assertSame('Already answered.', $body['message']);
+        self::assertSame('tpfwb-pl-survey_js.server.already_submitted_once', $body['message_key']);
+        self::assertSame(['survey' => 'SV_1'], $body['message_params']);
         self::assertSame(['reason' => 'already_submitted_once'], $body['data']);
     }
 
     public function testARefusedServiceCallKeepsItsCodeAndText(): void
     {
-        $refusal = ServiceException::withText('too_many_uploads', 'A response may hold at most 20 uploaded files.', 400);
+        $refusal = ServiceException::keyed('too_many_uploads', 'tpfwb-pl-survey_js.server.too_many_uploads', 400, messageParams: ['max' => '50']);
 
         $reply = $this->replies()->refused($refusal, 422, 'file_invalid');
 
         self::assertSame(422, $reply->getStatusCode());
         $body = $this->body($reply);
         self::assertSame('too_many_uploads', $body['error']);
-        self::assertSame('A response may hold at most 20 uploaded files.', $body['message']);
-        self::assertNull($body['message_key']);
+        self::assertNull($body['message']);
+        self::assertSame('tpfwb-pl-survey_js.server.too_many_uploads', $body['message_key']);
+        self::assertSame(['max' => '50'], $body['message_params']);
         self::assertSame(['reason' => 'file_invalid'], $body['data']);
     }
 

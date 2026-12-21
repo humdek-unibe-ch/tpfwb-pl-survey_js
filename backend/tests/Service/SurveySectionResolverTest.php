@@ -160,7 +160,8 @@ final class SurveySectionResolverTest extends TestCase
             self::fail('a section showing another survey must be refused');
         } catch (ServiceException $e) {
             self::assertSame('section_other_survey', $e->getMessage());
-            self::assertSame('The section shows another survey.', $e->getText());
+            self::assertSame('tpfwb-pl-survey_js.server.section_other_survey', $e->getMessageKey());
+            self::assertNull($e->getText());
             self::assertSame(400, $e->getCode());
         }
     }

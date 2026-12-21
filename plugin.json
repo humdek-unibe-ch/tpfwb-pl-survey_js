@@ -384,6 +384,653 @@
             "default": "SurveyJS needs plugin storage on the device (update the TPF Workbench mobile app).",
             "format": "text",
             "audience": "mobile"
+        },
+        {
+            "key": "server.not_found",
+            "default": "Not found.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.no_published_version",
+            "default": "No published version.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.answers_required",
+            "default": "answers required.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.not_active",
+            "default": "The survey is not open now.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.payload_required",
+            "default": "payload required.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.response_id_required",
+            "default": "responseId required.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.upload_target_required",
+            "default": "responseId + questionName required.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.file_required",
+            "default": "file required.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.upload_before_start",
+            "default": "Cannot upload before starting the survey. Save the first page before uploading files.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.response_not_owned",
+            "default": "You do not own this response.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.file_missing",
+            "default": "File missing on disk.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.auth_required",
+            "default": "This survey needs a login.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.body_not_json",
+            "default": "The request body is not JSON.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.request_invalid",
+            "default": "Invalid request",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.section_required",
+            "default": "page_id and section_id are required.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.section_other_survey",
+            "default": "The section shows another survey.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.response_started_elsewhere",
+            "default": "This response was started on another device or by someone else.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.edit_target_not_found",
+            "default": "No submitted response \"{{response}}\" to edit.",
+            "format": "text",
+            "audience": "server",
+            "placeholders": [
+                "response"
+            ]
+        },
+        {
+            "key": "server.edit_forbidden",
+            "default": "You do not own the response being edited.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.once_needs_session",
+            "default": "Once-per-user / scheduled survey submissions require an authenticated session or a visitor cookie.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.already_submitted_once",
+            "default": "Survey \"{{survey}}\" already submitted by this user.",
+            "format": "text",
+            "audience": "server",
+            "placeholders": [
+                "survey"
+            ]
+        },
+        {
+            "key": "server.already_submitted_in_window",
+            "default": "Survey \"{{survey}}\" already submitted by this user in the current window.",
+            "format": "text",
+            "audience": "server",
+            "placeholders": [
+                "survey"
+            ]
+        },
+        {
+            "key": "server.survey_no_published_version",
+            "default": "Survey \"{{survey}}\" has no published version.",
+            "format": "text",
+            "audience": "server",
+            "placeholders": [
+                "survey"
+            ]
+        },
+        {
+            "key": "server.response_belongs_to_someone_else",
+            "default": "This response belongs to someone else.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.too_many_uploads",
+            "default": "A response may hold at most {{max}} uploaded files.",
+            "format": "text",
+            "audience": "server",
+            "placeholders": [
+                "max"
+            ]
+        },
+        {
+            "key": "server.signed_url_expired",
+            "default": "Signed URL has expired.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.signed_url_mismatch",
+            "default": "Signed URL signature mismatch.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.validation_is_not_valid",
+            "default": "is not valid",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.validation_field",
+            "default": "Field '{{field}}': {{detail}}",
+            "format": "text",
+            "audience": "server",
+            "placeholders": [
+                "field",
+                "detail"
+            ]
+        },
+        {
+            "key": "server.name_required",
+            "default": "name is required.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.answers_delete_forbidden",
+            "default": "Deleting the survey deletes its answers, which needs the delete grant on its data table.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.answers_name_taken",
+            "default": "Another data table now has the name of the answers of this survey. Delete that table in Data first.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.definition_invalid",
+            "default": "definition must be an object.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.definition_required",
+            "default": "definition required.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.draft_conflict",
+            "default": "Draft has changed since it was loaded.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.answered_question_renamed",
+            "default": "Cannot publish: question name(s) \"{{names}}\" already have stored responses and may not be renamed or removed. Rename the question title instead (the title is only a display label), or add a new question with a new name.",
+            "format": "text",
+            "audience": "server",
+            "placeholders": [
+                "names"
+            ]
+        },
+        {
+            "key": "server.reserved_question_name",
+            "default": "Cannot publish: {{problems}}. Give these questions another name.",
+            "format": "text",
+            "audience": "server",
+            "placeholders": [
+                "problems"
+            ]
+        },
+        {
+            "key": "server.state_invalid",
+            "default": "Invalid state.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.authentication_required",
+            "default": "Authenticated user required.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.response_not_found",
+            "default": "Response not found.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.no_grant",
+            "default": "You have no grant on this survey.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "server.response_forbidden",
+            "default": "This response belongs to someone else.",
+            "format": "text",
+            "audience": "server"
+        },
+        {
+            "key": "custom_question.record_text",
+            "default": "Record",
+            "format": "text",
+            "audience": "web"
+        },
+        {
+            "key": "mobile.custom_question.record_text",
+            "default": "Record",
+            "format": "text",
+            "audience": "mobile"
+        },
+        {
+            "key": "custom_question.record_again_text",
+            "default": "Record again",
+            "format": "text",
+            "audience": "web"
+        },
+        {
+            "key": "mobile.custom_question.record_again_text",
+            "default": "Record again",
+            "format": "text",
+            "audience": "mobile"
+        },
+        {
+            "key": "custom_question.stop_text",
+            "default": "Stop",
+            "format": "text",
+            "audience": "web"
+        },
+        {
+            "key": "mobile.custom_question.stop_text",
+            "default": "Stop",
+            "format": "text",
+            "audience": "mobile"
+        },
+        {
+            "key": "custom_question.ready_text",
+            "default": "Ready to record.",
+            "format": "text",
+            "audience": "web"
+        },
+        {
+            "key": "mobile.custom_question.ready_text",
+            "default": "Ready to record.",
+            "format": "text",
+            "audience": "mobile"
+        },
+        {
+            "key": "custom_question.choose_file_text",
+            "default": "Choose a GPX file",
+            "format": "text",
+            "audience": "web"
+        },
+        {
+            "key": "mobile.custom_question.choose_file_text",
+            "default": "Choose a GPX file",
+            "format": "text",
+            "audience": "mobile"
+        },
+        {
+            "key": "custom_question.choose_another_file_text",
+            "default": "Choose another file",
+            "format": "text",
+            "audience": "web"
+        },
+        {
+            "key": "mobile.custom_question.choose_another_file_text",
+            "default": "Choose another file",
+            "format": "text",
+            "audience": "mobile"
+        },
+        {
+            "key": "custom_question.no_file_text",
+            "default": "No file chosen",
+            "format": "text",
+            "audience": "web"
+        },
+        {
+            "key": "mobile.custom_question.no_file_text",
+            "default": "No file chosen",
+            "format": "text",
+            "audience": "mobile"
+        },
+        {
+            "key": "custom_question.required_watch_message",
+            "default": "Please watch the entire mandatory video segment before continuing.",
+            "format": "text",
+            "audience": "web"
+        },
+        {
+            "key": "mobile.custom_question.required_watch_message",
+            "default": "Please watch the entire mandatory video segment before continuing.",
+            "format": "text",
+            "audience": "mobile"
+        },
+        {
+            "key": "custom_question.recording",
+            "default": "Recording… {{time}}",
+            "format": "text",
+            "audience": "web",
+            "placeholders": [
+                "time"
+            ]
+        },
+        {
+            "key": "mobile.custom_question.recording",
+            "default": "Recording… {{time}}",
+            "format": "text",
+            "audience": "mobile",
+            "placeholders": [
+                "time"
+            ]
+        },
+        {
+            "key": "custom_question.saving",
+            "default": "Saving the recording…",
+            "format": "text",
+            "audience": "web"
+        },
+        {
+            "key": "mobile.custom_question.saving",
+            "default": "Saving the recording…",
+            "format": "text",
+            "audience": "mobile"
+        },
+        {
+            "key": "custom_question.recorded",
+            "default": "Recorded ({{time}}).",
+            "format": "text",
+            "audience": "web",
+            "placeholders": [
+                "time"
+            ]
+        },
+        {
+            "key": "mobile.custom_question.recorded",
+            "default": "Recorded ({{time}}).",
+            "format": "text",
+            "audience": "mobile",
+            "placeholders": [
+                "time"
+            ]
+        },
+        {
+            "key": "custom_question.uploading",
+            "default": "Uploading…",
+            "format": "text",
+            "audience": "web"
+        },
+        {
+            "key": "mobile.custom_question.uploading",
+            "default": "Uploading…",
+            "format": "text",
+            "audience": "mobile"
+        },
+        {
+            "key": "custom_question.upload_failed",
+            "default": "Upload failed: {{reason}}",
+            "format": "text",
+            "audience": "web",
+            "placeholders": [
+                "reason"
+            ]
+        },
+        {
+            "key": "mobile.custom_question.upload_failed",
+            "default": "Upload failed: {{reason}}",
+            "format": "text",
+            "audience": "mobile",
+            "placeholders": [
+                "reason"
+            ]
+        },
+        {
+            "key": "custom_question.parse_failed",
+            "default": "This is not a readable GPX file: {{reason}}",
+            "format": "text",
+            "audience": "web",
+            "placeholders": [
+                "reason"
+            ]
+        },
+        {
+            "key": "mobile.custom_question.parse_failed",
+            "default": "This is not a readable GPX file: {{reason}}",
+            "format": "text",
+            "audience": "mobile",
+            "placeholders": [
+                "reason"
+            ]
+        },
+        {
+            "key": "custom_question.track_summary",
+            "default": "{{points}} GPS points · sampled {{sampled}} · {{distance}}",
+            "format": "text",
+            "audience": "web",
+            "placeholders": [
+                "points",
+                "sampled",
+                "distance"
+            ]
+        },
+        {
+            "key": "mobile.custom_question.track_summary",
+            "default": "{{points}} GPS points · sampled {{sampled}} · {{distance}}",
+            "format": "text",
+            "audience": "mobile",
+            "placeholders": [
+                "points",
+                "sampled",
+                "distance"
+            ]
+        },
+        {
+            "key": "custom_question.recording_unavailable",
+            "default": "Recording is not available here.",
+            "format": "text",
+            "audience": "web"
+        },
+        {
+            "key": "mobile.custom_question.recording_unavailable",
+            "default": "Recording is not available here.",
+            "format": "text",
+            "audience": "mobile"
+        },
+        {
+            "key": "custom_question.microphone_error",
+            "default": "The microphone could not be used: {{reason}}",
+            "format": "text",
+            "audience": "web",
+            "placeholders": [
+                "reason"
+            ]
+        },
+        {
+            "key": "mobile.custom_question.microphone_error",
+            "default": "The microphone could not be used: {{reason}}",
+            "format": "text",
+            "audience": "mobile",
+            "placeholders": [
+                "reason"
+            ]
+        },
+        {
+            "key": "custom_question.microphone_denied",
+            "default": "Recording needs access to the microphone.",
+            "format": "text",
+            "audience": "web"
+        },
+        {
+            "key": "mobile.custom_question.microphone_denied",
+            "default": "Recording needs access to the microphone.",
+            "format": "text",
+            "audience": "mobile"
+        },
+        {
+            "key": "custom_question.microphone_blocked",
+            "default": "Allow the microphone for this app in the settings, then record again.",
+            "format": "text",
+            "audience": "web"
+        },
+        {
+            "key": "mobile.custom_question.microphone_blocked",
+            "default": "Allow the microphone for this app in the settings, then record again.",
+            "format": "text",
+            "audience": "mobile"
+        },
+        {
+            "key": "custom_question.app_too_old",
+            "default": "Recording needs a newer version of the app.",
+            "format": "text",
+            "audience": "web"
+        },
+        {
+            "key": "mobile.custom_question.app_too_old",
+            "default": "Recording needs a newer version of the app.",
+            "format": "text",
+            "audience": "mobile"
+        },
+        {
+            "key": "custom_question.app_not_ready",
+            "default": "The app is not ready yet. Please try again.",
+            "format": "text",
+            "audience": "web"
+        },
+        {
+            "key": "mobile.custom_question.app_not_ready",
+            "default": "The app is not ready yet. Please try again.",
+            "format": "text",
+            "audience": "mobile"
+        },
+        {
+            "key": "custom_question.no_video_url",
+            "default": "No video URL configured.",
+            "format": "text",
+            "audience": "web"
+        },
+        {
+            "key": "mobile.custom_question.no_video_url",
+            "default": "No video URL configured.",
+            "format": "text",
+            "audience": "mobile"
+        },
+        {
+            "key": "custom_question.leaflet_map_unavailable",
+            "default": "Leaflet map unavailable.",
+            "format": "text",
+            "audience": "web"
+        },
+        {
+            "key": "mobile.custom_question.leaflet_map_unavailable",
+            "default": "Leaflet map unavailable.",
+            "format": "text",
+            "audience": "mobile"
+        },
+        {
+            "key": "custom_question.file_upload_failed",
+            "default": "The file could not be uploaded.",
+            "format": "text",
+            "audience": "web"
+        },
+        {
+            "key": "mobile.custom_question.file_upload_failed",
+            "default": "The file could not be uploaded.",
+            "format": "text",
+            "audience": "mobile"
+        },
+        {
+            "key": "custom_question.file_read_failed",
+            "default": "The file could not be read.",
+            "format": "text",
+            "audience": "web"
+        },
+        {
+            "key": "mobile.custom_question.file_read_failed",
+            "default": "The file could not be read.",
+            "format": "text",
+            "audience": "mobile"
+        },
+        {
+            "key": "custom_question.file_upload_needs_newer_app",
+            "default": "File uploads need a newer version of the app.",
+            "format": "text",
+            "audience": "web"
+        },
+        {
+            "key": "mobile.custom_question.file_upload_needs_newer_app",
+            "default": "File uploads need a newer version of the app.",
+            "format": "text",
+            "audience": "mobile"
+        },
+        {
+            "key": "custom_question.file_too_large",
+            "default": "The file is too large (at most {{max}} MB).",
+            "format": "text",
+            "audience": "web",
+            "placeholders": [
+                "max"
+            ]
+        },
+        {
+            "key": "mobile.custom_question.file_too_large",
+            "default": "The file is too large (at most {{max}} MB).",
+            "format": "text",
+            "audience": "mobile",
+            "placeholders": [
+                "max"
+            ]
         }
     ],
     "realtimeTopics": [
