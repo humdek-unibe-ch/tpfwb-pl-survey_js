@@ -40,4 +40,10 @@ describe('WebView runtime is self-contained (no CDN)', () => {
         expect(SURVEYJS_WEBVIEW_HTML).toMatch(/font-src data:/i);
         expect(SURVEYJS_WEBVIEW_HTML).toMatch(/connect-src 'none'/i);
     });
+
+    it('holds the runtime script, not only its styles', () => {
+        expect(SURVEYJS_WEBVIEW_HTML).toContain('<script type="module">');
+        expect(SURVEYJS_WEBVIEW_HTML).toContain('customQuestions');
+        expect(SURVEYJS_WEBVIEW_HTML.length).toBeGreaterThan(1_000_000);
+    });
 });

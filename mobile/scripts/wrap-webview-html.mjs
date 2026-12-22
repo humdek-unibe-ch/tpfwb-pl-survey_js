@@ -72,6 +72,18 @@ if (/\bsrc=["'][^"']+\.js["']/i.test(html) || /<link\b[^>]*\.css/i.test(html)) {
     throw new Error('WebView HTML still references external assets after inlining; aborting to avoid shipping a non-self-contained runtime.');
 }
 
+// Hard guard: an HTML with only styles (no inlined runtime JS) would ship a
+// blank survey. The inlined `<script type="module">` of a real build is ~2.8 MB.
+const SCRIPT_OPEN = '<script type="module">';
+const scriptStart = html.indexOf(SCRIPT_OPEN);
+const scriptEnd = scriptStart === -1 ? -1 : html.indexOf('</script>', scriptStart + SCRIPT_OPEN.length);
+const scriptBody = scriptStart === -1 || scriptEnd === -1
+    ? ''
+    : html.slice(scriptStart + SCRIPT_OPEN.length, scriptEnd);
+if (scriptStart === -1 || scriptBody.length < 1_000_000) {
+    throw new Error('WebView HTML has no inlined runtime script; aborting to avoid shipping an empty runtime.');
+}
+
 // Hard guard: the runtime CSP is `font-src data:` (no network), so any surviving
 // font CDN reference can only ever be a blocked, console-flooding request.
 if (/https?:\/\/fonts\.(?:gstatic|googleapis)\.com/i.test(html)) {

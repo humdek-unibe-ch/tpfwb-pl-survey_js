@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The mobile WebView build refuses HTML that has no inlined runtime script, and a test fails if the generated runtime is only styles (F737).
 - Public survey refusals and custom-question status lines are plugin texts (`plugin.json` `texts`: `server.*`, `custom_question.*`, `mobile.custom_question.*`). The host resolves a refusal's catalogue key; an author's question text still wins over the host text.
 - The published survey state's `viewer` names a signed-in person by public id (`user:<public id>`) or `guest`.
 - Public survey edit uses the record public id (`record_id`); an integer is refused. Drafts, versions and responses refresh through host `res:surveyjs_survey:*` tags. Presence stays a plugin event on the host stream. Submit may send `prompt` (job public id) for `saveFor`. Requires `@tpfwb/shared` 0.1.3.
