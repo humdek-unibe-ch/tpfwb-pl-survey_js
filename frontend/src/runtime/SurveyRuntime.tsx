@@ -59,6 +59,7 @@ import {
     type ISurveyMeta,
 } from './surveyMeta';
 import { LocalDraftStore } from './localDraftStore';
+import { chooseDraft } from './chooseDraft';
 import { CountdownTimer, type ITimerHandle } from './countdownTimer';
 import { stateMessageHtml } from './stateMessage';
 import { renderGpxMap } from '../custom-questions/gpxMap';
@@ -500,7 +501,7 @@ export function SurveyRuntime({
                 data: survey.data,
                 meta,
             };
-            draftStoreRef.current?.save(localPayload);
+            const revision = draftStoreRef.current?.save(localPayload) ?? null;
             try {
                 await saveDraft(published.surveyId, section, {
                     responseId,
@@ -512,6 +513,9 @@ export function SurveyRuntime({
                         locale: survey.locale,
                     },
                 });
+                if (revision !== null) {
+                    draftStoreRef.current?.markSynced(responseId, revision);
+                }
             } catch (err) {
                 if ((err as { reason?: string }).reason === REASON_STARTED_ELSEWHERE) {
                     startedElsewhere();
@@ -741,10 +745,11 @@ async function hydrateModel(model: import('survey-core').ISurveyModel, args: IHy
         return;
     }
 
-    // server-side draft has priority over local cache for cross-device resume.
+    // Server draft first; unsynced local answers of the same response win. No clock is compared.
     let restored: { responseId: string; pageNo: number; data: Record<string, unknown> } | null = null;
+    let draft: IDraftPayload | null = null;
     try {
-        const draft: IDraftPayload | null = await fetchDraft(
+        draft = await fetchDraft(
             published.surveyId,
             sectionRef,
             published.state.draft?.responseId,
@@ -763,6 +768,9 @@ async function hydrateModel(model: import('survey-core').ISurveyModel, args: IHy
         }
         // ignore — we still attempt the local cache below.
     }
+
+    const unsynced = draft ? draftStore?.loadUnsynced(draft.responseId) ?? null : null;
+    restored = chooseDraft(restored, unsynced);
 
     // With keyed rows the response is the one the link names, never this
     // browser's latest: on a shared device that could be someone else's.

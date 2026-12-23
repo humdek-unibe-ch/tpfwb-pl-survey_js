@@ -47,4 +47,34 @@ describe('LocalDraftStore', () => {
         expect(store.load('r1')).toBeNull();
         expect(store.load('r2')?.data).toEqual({ b: 2 });
     });
+
+    it('saves unsynced and loadUnsynced returns the unconfirmed answers', () => {
+        const revision = store.save({ responseId: 'r1', data: { a: 1 }, pageNo: 2 });
+        expect(revision).toEqual(expect.any(String));
+        expect(store.load('r1')?.synced).toBe(false);
+        expect(store.loadUnsynced('r1')?.data).toEqual({ a: 1 });
+        store.markSynced('r1', revision as string);
+        expect(store.load('r1')?.synced).toBe(true);
+        expect(store.loadUnsynced('r1')).toBeNull();
+    });
+
+    it('treats an entry without synced as synced', () => {
+        window.localStorage.setItem('tpfwb-test:r1', JSON.stringify({
+            responseId: 'r1',
+            pageNo: 0,
+            data: { a: 1 },
+            savedAt: '2026-12-22T00:00:00.000Z',
+            owner: 'guest',
+        }));
+        expect(store.load('r1')?.data).toEqual({ a: 1 });
+        expect(store.loadUnsynced('r1')).toBeNull();
+    });
+
+    it('keeps a newer entry unsynced', () => {
+        const revisionA = store.save({ responseId: 'r1', data: { a: 1 }, pageNo: 1 });
+        store.save({ responseId: 'r1', data: { b: 2 }, pageNo: 2 });
+        store.markSynced('r1', revisionA as string);
+        expect(store.loadUnsynced('r1')?.data).toEqual({ b: 2 });
+        expect(store.load('r1')?.synced).toBe(false);
+    });
 });

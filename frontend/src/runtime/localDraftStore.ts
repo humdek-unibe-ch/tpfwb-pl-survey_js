@@ -26,9 +26,31 @@ export interface ILocalDraftEntry {
     savedAt: string;
     /** Who wrote it (`state.viewer` of the published survey): only they get it back. */
     owner?: string;
+    /** False until the server confirmed this revision. Missing (an older entry) counts as synced. */
+    synced?: boolean;
+    /** Random id of this write, so a late server reply cannot mark a newer write as synced. */
+    revision?: string;
 }
 
 const LATEST_SUFFIX = ':__latest';
+
+function newDraftRevision(): string {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return crypto.randomUUID();
+    }
+    const bytes = new Uint8Array(16);
+    if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+        crypto.getRandomValues(bytes);
+    } else {
+        for (let i = 0; i < bytes.length; i++) {
+            bytes[i] = Math.floor(Math.random() * 256);
+        }
+    }
+    bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x40;
+    bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80;
+    const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
 
 export class LocalDraftStore {
     /**
@@ -38,20 +60,47 @@ export class LocalDraftStore {
      */
     constructor(private readonly namespace: string, private readonly owner: string = 'guest') {}
 
-    save(entry: Omit<ILocalDraftEntry, 'savedAt' | 'owner'>): void {
-        if (!this.isAvailable()) return;
+    save(entry: Omit<ILocalDraftEntry, 'savedAt' | 'owner' | 'synced' | 'revision'>): string | null {
+        if (!this.isAvailable()) return null;
+        const revision = newDraftRevision();
         const stored: ILocalDraftEntry = {
             ...entry,
             savedAt: new Date().toISOString(),
             owner: this.owner,
+            synced: false,
+            revision,
         };
         try {
             window.localStorage.setItem(this.key(entry.responseId), JSON.stringify(stored));
             window.localStorage.setItem(this.namespace + LATEST_SUFFIX, entry.responseId);
+            return revision;
         } catch {
             // Quota exceeded / private mode: silently fall back to
             // server autosave only.
+            return null;
         }
+    }
+
+    /** Marks this write as confirmed by the server, only if no newer write replaced it. */
+    markSynced(responseId: string, revision: string): void {
+        const stored = this.load(responseId);
+        if (stored === null || stored.revision !== revision) {
+            return;
+        }
+        try {
+            window.localStorage.setItem(this.key(responseId), JSON.stringify({ ...stored, synced: true }));
+        } catch {
+            // ignore
+        }
+    }
+
+    /** The local answers of this response that the server has not confirmed, or null. */
+    loadUnsynced(responseId: string): ILocalDraftEntry | null {
+        const stored = this.load(responseId);
+        if (stored === null || stored.synced !== false) {
+            return null;
+        }
+        return stored;
     }
 
     loadLatest(): ILocalDraftEntry | null {
