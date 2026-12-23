@@ -262,11 +262,7 @@ The plugin requires only `img-src` entries for OpenStreetMap and Carto tile host
 
 ## Versioning
 
-Follows TPF Workbench plugin SemVer:
-
-- **patch** — no DB change, no migration shipped.
-- **minor** — always ships a migration.
-- **major** — breaking change.
+Plain semver; the host runs pending migrations on every install and update (D69).
 
 ## License
 

@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench SurveyJS plugin (tpfwb-pl-survey_js).
-Last verified: 2026-12-22 (browser draft recovery and a guest's survey version); 2026-12-21 (keyed refusals and custom-question host texts); 2026-12-18 (state `viewer` is `user:<public id>` or `guest`); 2026-12-18 (submit answer `recordId` is the record's public id; host row keys `public_id` / `owner_public_id` are not survey answers); 2026-12-17 (public record ids, `res:` tags, presence on the host stream, submit `prompt`; `@tpfwb/shared` 0.1.3); 2026-12-12 (rebrand names; generated plugin-bundles file referred to without the host path that P2 still renames); 2026-12-10 (plugin texts through the host, host sanitizer for section HTML, error codes; task `2026-12-04-text-store` part 7); 2026-12-08 (architecture cleanup part 4: empty Deptrac baseline, `ServiceException` in PluginApi, request context, F588 path prefixes); 2026-12-08 (structure checks: Deptrac + frontend/mobile ESLint layer rules, task `2026-12-07-structure-checks`); 2026-12-04 (guest key as `X-SurveyJs-Guest-Key` header for browser and app); 2026-12-04 (required `file_url_secret`); 2026-12-03 (claim token, versions in the core journal, restorable delete, settings); 2026-12-01 (survey language and Creator translations, custom question texts and look; backend on the plugin API 0.3.0 doors, mobile uploads 2026-11-30; admin screens 2026-11-19; theming 2026-11-16).
+Last verified: 2026-12-23 (one install migration creates `surveys`); 2026-12-22 (browser draft recovery and a guest's survey version); 2026-12-21 (keyed refusals and custom-question host texts); 2026-12-18 (state `viewer` is `user:<public id>` or `guest`); 2026-12-18 (submit answer `recordId` is the record's public id; host row keys `public_id` / `owner_public_id` are not survey answers); 2026-12-17 (public record ids, `res:` tags, presence on the host stream, submit `prompt`; `@tpfwb/shared` 0.1.3); 2026-12-12 (rebrand names; generated plugin-bundles file referred to without the host path that P2 still renames); 2026-12-10 (plugin texts through the host, host sanitizer for section HTML, error codes; task `2026-12-04-text-store` part 7); 2026-12-08 (architecture cleanup part 4: empty Deptrac baseline, `ServiceException` in PluginApi, request context, F588 path prefixes); 2026-12-08 (structure checks: Deptrac + frontend/mobile ESLint layer rules, task `2026-12-07-structure-checks`); 2026-12-04 (guest key as `X-SurveyJs-Guest-Key` header for browser and app); 2026-12-04 (required `file_url_secret`); 2026-12-03 (claim token, versions in the core journal, restorable delete, settings); 2026-12-01 (survey language and Creator translations, custom question texts and look; backend on the plugin API 0.3.0 doors, mobile uploads 2026-11-30; admin screens 2026-11-19; theming 2026-11-16).
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 This document describes the moving parts of the SurveyJS v3 plugin and how they connect to the TPF Workbench host. The plugin is split into three packages: a Symfony bundle (`backend/`), a React/Mantine npm package (`frontend/`), and a React Native package (`mobile/`) that runs the survey in a WebView.
@@ -60,7 +60,7 @@ The bundle exposes a single `HumdekSurveyJsBundle` class registered dynamically 
 | `EventSubscriber\SurveyJsRealtimeGrantSubscriber`| Grants a user's event stream the survey topics they may follow. |
 | `EventSubscriber\SurveyJsDataAccessResourcesSubscriber`| Lists the surveys on the core role screen (H6).          |
 
-The plugin owns one table: `surveys`. The install migration `Version20260522063620.php` creates it and five older ones; `Version20261203135233.php` drops `survey_versions` (versions live in the core revision journal) and `Version20261117132938.php` the other four (responses and their uploads now live only in the core data store). `surveys.survey_id` and the `response_id` cell of each response are generated stable external keys; shared CMS rows and generated core `data_tables` are tagged with `id_plugins` so the host purger can delete them by plugin ownership. `down()` is safe (drops only plugin-owned objects).
+The plugin owns one table: `surveys`. The install migration `Version20260522063620.php` creates `surveys`; `down()` drops it. `surveys.survey_id` and the `response_id` cell of each response are generated stable external keys; shared CMS rows and generated core `data_tables` are tagged with `id_plugins` so the host purger can delete them by plugin ownership. `down()` is safe (drops only plugin-owned objects).
 
 ### Decoupling from the host
 
@@ -169,8 +169,7 @@ on every other version.
 
 ### Versions from before 0.4.0
 
-None are kept. Before 1.0 no data is migrated (concepts rule 8.4):
-`Version20261203135233` drops `survey_versions` without copying it, so a
+None are kept. Before 1.0 no data is migrated (concepts rule 8.4), so a
 survey published before 0.4.0 has no version until it is published again.
 
 ### Delete and restore a survey
@@ -334,7 +333,7 @@ tpfwb-pl-survey_js/
 │   ├── src/EventSubscriber/{SurveyJsStyleRegistry, SurveyJsLookupRegistry, SurveyJsRealtimeTopic,
 │   │                        SurveyJsRealtimeGrant, SurveyJsDataAccessResources}Subscriber.php
 │   ├── src/Resources/{config/services.php, schemas/requests/*.json}
-│   ├── src/Migrations/{Version20260522063620, Version20261117132938}.php
+│   ├── src/Migrations/Version20260522063620.php
 │   └── tests/
 ├── frontend/
 │   ├── package.json

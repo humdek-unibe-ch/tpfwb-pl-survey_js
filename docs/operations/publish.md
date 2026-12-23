@@ -29,8 +29,8 @@ TPF Workbench plugins are published to the **official Humdek registry**:
 | Published catalogue  | <https://humdek-unibe-ch.github.io/tpfwb-registry/>      |
 | Seeded as            | `humdek-public` plugin source on every TPF Workbench install       |
 
-Every TPF Workbench host already has this registry seeded by host
-migration `Version20260522110723`. Admins do not have to add it
+Every TPF Workbench host already has this registry seeded (backend
+`db/seed/plugin_sources.sql`). Admins do not have to add it
 manually — the row is marked as system-managed and cannot be edited
 or deleted (only toggled enabled/disabled).
 

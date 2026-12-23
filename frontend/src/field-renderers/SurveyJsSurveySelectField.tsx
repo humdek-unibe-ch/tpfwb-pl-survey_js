@@ -9,10 +9,9 @@ SPDX-License-Identifier: MPL-2.0
  * SDK's `fieldRenderers` extension point (introduced in pluginApiVersion
  * 1.1). The host's `FieldRenderer` looks up the renderer by field type
  * and mounts this component for any field whose
- * `fields.type = 'select-survey-js'`. The migration in
- * `backend/src/Migrations/Version20260522063620.php` seeds the field type
+ * `fields.type = 'select-survey-js'`. `plugin.json` declares the field type
  * and links it to the survey field (`survey_id`, renamed from `survey-js`
- * and `survey_js`) on the `surveyjs` style.
+ * and `survey_js`) on the `surveyjs` style; the host writes the rows.
  *
  * The picker hits the plugin's own admin API through the host's
  * Next.js BFF proxy (`/api/admin/plugins/tpfwb-pl-survey_js/surveys`),

@@ -186,7 +186,7 @@ jobs:
                 if ($0 ~ /^id_(survey|user|data_row|data_cell|data_table|plugin|role|group|permission|lookup|api_route|menu_item|page|page_section|page_field|page_version|section|style|language|asset|node|file|element|field|conversation|message|attachment|notification|job|version)$/) {
                   print $0
                 }
-              }')
+              }' || true)
           if [ -n "$bad" ]; then
             echo "::error::FK columns using singular target table name (must be id_<plural>):"
             echo "$bad" | sort -u

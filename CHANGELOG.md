@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- One install migration that creates `surveys`; the two follow-up migrations are gone (D346).
 - Unsynced browser answers of the same survey response win over an older server draft; a late server save does not mark newer answers as synced (F763).
 - A guest with an unfinished response keeps the survey version they started on after a newer version is published; a guest who does not own a link-code row still gets the current version (F765).
 - The mobile WebView build refuses HTML that has no inlined runtime script, and a test fails if the generated runtime is only styles (F737).

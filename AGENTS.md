@@ -282,8 +282,9 @@ the plugin version, update together:
 - docs that pin the version (`docs/reference/manifest.md` example,
   `docs/developer/*` "Applies to" / status lines, `docs/operations/install.md`).
 
-Follow plugin version semantics (patch = code only; minor = ships a DB
-migration; major = breaking + `pluginApiVersion`/`compatibility` update).
+Follow plugin version semantics: plain semver (patch = fix, minor = feature,
+major = breaking + `pluginApiVersion`/`compatibility` update); the host runs
+pending plugin migrations on every install and update (D69).
 After bumping, grep the previous version string across the repo to confirm
 nothing stale remains, then build the `.tpfwbplugin` so the published artifact
 and manifest agree.
