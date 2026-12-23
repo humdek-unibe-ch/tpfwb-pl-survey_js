@@ -142,6 +142,45 @@ final class SurveysPublicControllerTest extends TestCase
         );
     }
 
+    public function testAForeignRowPinsNothing(): void
+    {
+        $guestKey = str_repeat('A', 32);
+        $foreignHash = VisitorIdResolver::hashOf(str_repeat('B', 32));
+        $history = new SurveyHistory(new FakeJournal());
+        $survey = new Survey('Mood', 'SV_12');
+        (new \ReflectionProperty(Survey::class, 'id'))->setValue($survey, 12);
+        foreach (['v1', 'v2'] as $title) {
+            $survey->setPublishedLiveCopy($history->record($survey, ['title' => $title, 'pages' => [['name' => 'p1', 'elements' => [
+                ['type' => 'text', 'name' => 'q1', 'title' => 'First'],
+            ]]]]), ['title' => $title, 'pages' => [['name' => 'p1', 'elements' => [
+                ['type' => 'text', 'name' => 'q1', 'title' => 'First'],
+            ]]]]);
+        }
+        $foreign = new SurveyResponseRecord(9, null, null, 'updated', new \DateTimeImmutable('now', new \DateTimeZone('UTC')), 'R_FOREIGN', 1, $foreignHash, null, 0, []);
+
+        $store = $this->createMock(SurveyResponseStore::class);
+        $store->method('findUnfinishedByCell')->willReturn($foreign);
+        $store->method('findLatestFinished')->willReturn(null);
+
+        $access = $this->createMock(SurveyAccessService::class);
+        $access->method('userId')->willReturn(null);
+        $access->method('viewerKey')->willReturn('guest');
+
+        $request = Request::create('/published/12', 'GET', [
+            'page_id' => '1',
+            'section_id' => '2',
+            'extraParams' => ['code' => 'P-17'],
+        ]);
+        $request->headers->set('X-SurveyJs-Guest-Key', $guestKey);
+        $this->stack->push($request);
+
+        $reply = $this->controllerForPublished($store, $access, $survey, $history, 'extra_param_code')->published('12', $request);
+
+        self::assertSame(200, $reply->getStatusCode());
+        $data = json_decode((string) $reply->getContent(), true)['data'];
+        self::assertSame(2, $data['revision']);
+    }
+
     public function testASubmitWithABadPromptIsABodyError(): void
     {
         $store = $this->createMock(SurveyResponseStore::class);
@@ -228,6 +267,78 @@ final class SurveysPublicControllerTest extends TestCase
         );
     }
 
+    private function controllerForPublished(
+        SurveyResponseStore $store,
+        SurveyAccessService $access,
+        Survey $survey,
+        SurveyHistory $history,
+        string $updateBasedOn,
+    ): SurveysPublicController {
+        $repository = $this->createMock(SurveyRepository::class);
+        $repository->method('findLive')->with(12)->willReturn($survey);
+
+        $surveys = new SurveyService(
+            $this->createMock(EntityManagerInterface::class),
+            $repository,
+            $history,
+            $this->createMock(PluginDataTableInterface::class),
+            $this->createMock(SurveyAccessService::class),
+        );
+
+        $sections = $this->createMock(SurveySectionResolver::class);
+        $sections->method('resolve')->willReturn($this->settings($updateBasedOn));
+        $sections->method('interpolate')->willReturnCallback(
+            static fn (SurveySectionSettings $settings, array $definition): array => $definition,
+        );
+
+        $tables = $this->createMock(PluginDataTableInterface::class);
+        $tables->method('findId')->willReturn(null);
+
+        $participantVersion = new SurveyParticipantVersion(
+            $this->createMock(PluginResourceServiceInterface::class),
+            $tables,
+            $history,
+        );
+
+        $responses = new SurveyResponseService(
+            new SurveyAnswerNormalizer(new SurveyJsHtmlSanitizer()),
+            $access,
+            $store,
+            $participantVersion,
+        );
+
+        $formatter = $this->createMock(ApiResponseFormatter::class);
+        $formatter->method('formatSuccess')->willReturnCallback(
+            static fn (mixed $data = null, ?string $schema = null, int $status = 200): JsonResponse => new JsonResponse(['data' => $data], $status),
+        );
+        $formatter->method('formatError')->willReturnCallback(
+            static fn (string $error, int $status = 400): JsonResponse => new JsonResponse(['error' => $error], $status),
+        );
+
+        $settings = FakeSettings::with(['license_key' => null, 'visitor_secret' => 'visitor', 'file_url_secret' => 'files']);
+        $files = $this->createMock(PluginRecordFilesInterface::class);
+        $files->method('isFileKey')->willReturn(false);
+        $links = new SignedFileUrlService($settings);
+
+        return new SurveysPublicController(
+            new SurveyJsLicense($settings),
+            $surveys,
+            new SurveyJsReplies($formatter),
+            new SurveyJsApi(),
+            new SurveyJsRequestContext($this->stack),
+            $responses,
+            (new \ReflectionClass(SurveyResponseDraftService::class))->newInstanceWithoutConstructor(),
+            $links,
+            new SurveyFileAnswers($links, $files),
+            $files,
+            $participantVersion,
+            $sections,
+            $access,
+            new VisitorIdResolver($settings),
+            $store,
+        );
+    }
+
     /** @param array<string, string> $query */
     private function get(array $query): Request
     {
@@ -254,7 +365,7 @@ final class SurveysPublicControllerTest extends TestCase
         return $request;
     }
 
-    private function settings(): SurveySectionSettings
+    private function settings(?string $updateBasedOn = null): SurveySectionSettings
     {
         return new SurveySectionSettings(
             new PublicSectionScope(new Page(), new \stdClass(), 2, []),
@@ -275,6 +386,7 @@ final class SurveysPublicControllerTest extends TestCase
             false,
             null,
             null,
+            $updateBasedOn,
         );
     }
 

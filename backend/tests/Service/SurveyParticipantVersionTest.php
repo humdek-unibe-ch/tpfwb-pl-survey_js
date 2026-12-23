@@ -45,7 +45,18 @@ final class SurveyParticipantVersionTest extends TestCase
     {
         [$versions, $survey] = $this->surveyWithThreeVersionsAndAPinOn(1);
 
-        self::assertSame(3, $versions->forLinkCode($survey, null, $this->row(2))?->getRevision());
+        self::assertSame(3, $versions->for($survey, null)?->getRevision());
+        self::assertSame(3, $versions->forLinkCode($survey, null, null)?->getRevision());
+    }
+
+    public function testAGuestKeepsTheVersionTheyStartedOn(): void
+    {
+        [$versions, $survey] = $this->surveyWithTwoVersions();
+        $record = $this->row(1, null);
+
+        self::assertSame(1, $versions->for($survey, null, $record)?->getRevision());
+        self::assertSame(['title' => 'v1'], $versions->for($survey, null, $record)?->getDefinition());
+        self::assertSame(1, $versions->forLinkCode($survey, null, $record)?->getRevision());
     }
 
     /** @return array{SurveyParticipantVersion, Survey} */
@@ -65,8 +76,24 @@ final class SurveyParticipantVersionTest extends TestCase
         return [new SurveyParticipantVersion($resources, $tables, $history), $survey];
     }
 
-    private function row(int $revision): SurveyResponseRecord
+    /** @return array{SurveyParticipantVersion, Survey} */
+    private function surveyWithTwoVersions(): array
     {
-        return new SurveyResponseRecord(1, 7, null, 'updated', null, 'R_1', $revision, null, null, 0, []);
+        $survey = new Survey('Mood', 'SV_12');
+        (new \ReflectionProperty(Survey::class, 'id'))->setValue($survey, 12);
+        $history = new SurveyHistory(new FakeJournal());
+        foreach (['v1', 'v2'] as $title) {
+            $survey->setPublishedLiveCopy($history->record($survey, ['title' => $title]), ['title' => $title]);
+        }
+        $resources = $this->createStub(PluginResourceServiceInterface::class);
+        $tables = $this->createStub(PluginDataTableInterface::class);
+        $tables->method('findId')->willReturn(5);
+
+        return [new SurveyParticipantVersion($resources, $tables, $history), $survey];
+    }
+
+    private function row(int $revision, ?int $userId = 7): SurveyResponseRecord
+    {
+        return new SurveyResponseRecord(1, $userId, null, 'updated', null, 'R_1', $revision, $userId === null ? 'guest-hash' : null, null, 0, []);
     }
 }

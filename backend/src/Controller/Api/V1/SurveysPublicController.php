@@ -106,16 +106,22 @@ final class SurveysPublicController
 
         $alreadyLocked = $this->checkLockoutStatus($survey, $userId, $guestKey, $settings);
         $rowKey = $settings->rowKey($this->requestContext->extraParams());
-        // A signed-in participant keeps the version they started on (C19). On the first open with `auto_session_key` the
+        $claim = SurveyClaim::fromToken($this->requestContext->claimToken());
+        // With a link code the answers open with the claim token, which the client looks up by `claimKey`: the progress call tells.
+        $existingDraft = $rowKey === null ? $this->draftService->resume($survey, $userId, $guestKey, null, null, $claim) : null;
+        $linkRow = null;
+        if ($rowKey !== null) {
+            $found = $this->responseStore->findUnfinishedByCell($survey, $rowKey[0], $rowKey[1]);
+            $linkRow = $found !== null && $found->belongsTo($userId, $guestKey, $claim) ? $found : null;
+        }
+        // A participant keeps the version they started on (C19). On the first open with `auto_session_key` the
         // link has no code yet: the response it gets is a new one.
         $version = $rowKey !== null || $settings->autoSessionKey
-            ? $this->participantVersion->forLinkCode($survey, $userId, $rowKey !== null ? $this->responseStore->findUnfinishedByCell($survey, $rowKey[0], $rowKey[1]) : null)
-            : $this->participantVersion->for($survey, $userId);
+            ? $this->participantVersion->forLinkCode($survey, $userId, $linkRow)
+            : $this->participantVersion->for($survey, $userId, $existingDraft);
         if ($version === null) {
             return $this->replies->failure('no_published_version', 'server.no_published_version', 404);
         }
-        // With a link code the answers open with the claim token, which the client looks up by `claimKey`: the progress call tells.
-        $existingDraft = $rowKey === null ? $this->draftService->resume($survey, $userId, $guestKey, null, null, SurveyClaim::fromToken($this->requestContext->claimToken())) : null;
         $completed = $this->responseStore->findLatestFinished($survey, $userId, $guestKey);
 
         $payload = [

@@ -56,16 +56,19 @@ final class SurveyResponseService
         SurveyClaim $claim = new SurveyClaim(),
         ?string $prompt = null,
     ): SurveyResponseRecord {
-        // A signed-in participant keeps the version they started on (C19).
+        // A participant keeps the version they started on (C19). The unfinished
+        // row is found first, so a guest pins from the row they own.
         $keyed = $rowKey !== null ? $this->responses->findUnfinishedByCell($survey, $rowKey[0], $rowKey[1]) : null;
-        $version = $rowKey !== null ? $this->participantVersion->forLinkCode($survey, $userId, $keyed) : $this->participantVersion->for($survey, $userId);
-        if ($version === null) {
-            throw new \DomainException(sprintf('Survey "%s" has no published version.', $survey->getSurveyId()));
-        }
+        $keyedOwn = $keyed !== null && $keyed->belongsTo($userId, $guestKey, $claim) ? $keyed : null;
         $progress = is_array($enforce['progress'] ?? null) ? $enforce['progress'] : [];
         $pageNo = is_int($progress['pageNo'] ?? null) ? $progress['pageNo'] : 0;
         $candidate = is_string($enforce['responseId'] ?? null) && $enforce['responseId'] !== '' ? $enforce['responseId'] : null;
         $known = $candidate !== null ? $this->responses->findByResponseId($survey, $candidate) : null;
+        $own = $rowKey === null && $known !== null && !$known->isFinished() && $known->belongsTo($userId, $guestKey, $claim) ? $known : null;
+        $version = $rowKey !== null ? $this->participantVersion->forLinkCode($survey, $userId, $keyedOwn) : $this->participantVersion->for($survey, $userId, $own);
+        if ($version === null) {
+            throw new \DomainException(sprintf('Survey "%s" has no published version.', $survey->getSurveyId()));
+        }
 
         if ((bool) ($enforce['editMode'] ?? false)) {
             // Editing a submitted response: it must exist and be the caller's.

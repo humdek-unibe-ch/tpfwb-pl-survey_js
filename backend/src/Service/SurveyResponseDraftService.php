@@ -55,9 +55,14 @@ final class SurveyResponseDraftService
         ?PublicSectionScope $section = null,
         SurveyClaim $claim = new SurveyClaim(),
     ): SurveyResponseRecord {
-        // A signed-in participant keeps the version they started on (C19).
+        // A participant keeps the version they started on (C19). The unfinished
+        // row is found first, so a guest pins from the row they own.
         $keyed = $rowKey !== null ? $this->byCode($survey, $rowKey, $userId, $guestKey, $claim) : null;
-        $version = $rowKey !== null ? $this->participantVersion->forLinkCode($survey, $userId, $keyed) : $this->participantVersion->for($survey, $userId);
+        $existing = $rowKey === null && $responseId !== null && $responseId !== ''
+            ? $this->responses->findByResponseId($survey, $responseId)
+            : null;
+        $own = $existing !== null && !$existing->isFinished() && $existing->belongsTo($userId, $guestKey, $claim) ? $existing : null;
+        $version = $rowKey !== null ? $this->participantVersion->forLinkCode($survey, $userId, $keyed) : $this->participantVersion->for($survey, $userId, $own);
         if ($version === null) {
             throw new \DomainException(sprintf('Survey "%s" has no published version.', $survey->getSurveyId()));
         }
@@ -66,9 +71,6 @@ final class SurveyResponseDraftService
             return $this->saveKeyed($survey, $version, $rowKey, $keyed, $responseId, $userId, $guestKey, $answers, $pageNo, $language, $section, $claim);
         }
 
-        $existing = $responseId !== null && $responseId !== ''
-            ? $this->responses->findByResponseId($survey, $responseId)
-            : null;
         if ($existing !== null) {
             if (!$existing->belongsTo($userId, $guestKey, $claim)) {
                 throw new \DomainException('This response belongs to someone else.');

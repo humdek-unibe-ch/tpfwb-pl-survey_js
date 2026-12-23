@@ -14,11 +14,11 @@ use App\Plugin\Resource\PluginResourceServiceInterface;
 use Humdek\SurveyJsBundle\Entity\Survey;
 
 /**
- * The survey version a participant answers (C19): a signed-in participant who
- * started on a version keeps it while newer ones are published; everybody
- * else gets the current version. The host reads the pin from the content
- * reference of the participant's unfinished response; the plugin keeps no pin
- * of its own.
+ * The survey version a participant answers (C19): a participant who started
+ * on a version keeps it while newer ones are published. A signed-in
+ * participant's pin comes from the host (the content reference of their
+ * unfinished response). A guest has no host pin: the caller passes their own
+ * unfinished row. The plugin keeps no pin of its own.
  */
 final class SurveyParticipantVersion
 {
@@ -29,12 +29,15 @@ final class SurveyParticipantVersion
     ) {
     }
 
-    public function for(Survey $survey, ?int $userId): ?SurveyVersion
+    public function for(Survey $survey, ?int $userId, ?SurveyResponseRecord $own = null): ?SurveyVersion
     {
         $current = SurveyVersion::of($survey);
         $surveyId = $survey->getId();
-        if ($userId === null || $current === null || $surveyId === null) {
+        if ($current === null || $surveyId === null) {
             return $current;
+        }
+        if ($userId === null) {
+            return $this->versionOr($current, $survey, $own?->revision);
         }
         $tableId = $this->tables->findId(SurveyAccessService::PLUGIN_ID, SurveyResponseStore::tableNameFor($survey));
         if ($tableId === null) {
@@ -50,13 +53,13 @@ final class SurveyParticipantVersion
      * The same for a response opened by a link code: its own row says which
      * version it was started on, a new one starts on the current version. The
      * host's pin is the participant's newest unfinished response, which may be
-     * another one than the link names.
+     * another one than the link names. A guest uses the row the same way.
      */
     public function forLinkCode(Survey $survey, ?int $userId, ?SurveyResponseRecord $row): ?SurveyVersion
     {
         $current = SurveyVersion::of($survey);
 
-        return $userId === null || $current === null ? $current : $this->versionOr($current, $survey, $row?->revision);
+        return $current === null ? $current : $this->versionOr($current, $survey, $row?->revision);
     }
 
     /** The version a response was started on; one that is gone falls back to the current one (F314). */
