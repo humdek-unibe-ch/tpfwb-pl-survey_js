@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Unsynced browser answers of the same survey response win over an older server draft; a late server save does not mark newer answers as synced (F763).
+- A guest with an unfinished response keeps the survey version they started on after a newer version is published; a guest who does not own a link-code row still gets the current version (F765).
 - The mobile WebView build refuses HTML that has no inlined runtime script, and a test fails if the generated runtime is only styles (F737).
 - Public survey refusals and custom-question status lines are plugin texts (`plugin.json` `texts`: `server.*`, `custom_question.*`, `mobile.custom_question.*`). The host resolves a refusal's catalogue key; an author's question text still wins over the host text.
 - The published survey state's `viewer` names a signed-in person by public id (`user:<public id>`) or `guest`.
