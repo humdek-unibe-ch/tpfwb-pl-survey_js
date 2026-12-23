@@ -28,6 +28,7 @@ final class SurveyResponseDraftService
         private readonly SurveyResponseStore $responses,
         private readonly SurveyResponseService $submissions,
         private readonly SurveyParticipantVersion $participantVersion,
+        private readonly SurveyAccessService $access,
     ) {
     }
 
@@ -81,7 +82,7 @@ final class SurveyResponseDraftService
             }
         }
 
-        return $this->responses->save(
+        $record = $this->responses->save(
             $survey,
             $version,
             $this->normalizer->normalize($version, $answers),
@@ -95,6 +96,9 @@ final class SurveyResponseDraftService
             $userId,
             section: $section,
         );
+        $this->announceStarted($survey, $existing);
+
+        return $record;
     }
 
     /**
@@ -162,7 +166,7 @@ final class SurveyResponseDraftService
         ?PublicSectionScope $section,
         SurveyClaim $claim,
     ): SurveyResponseRecord {
-        return $this->responses->save(
+        $record = $this->responses->save(
             $survey,
             $version,
             $this->normalizer->normalize($version, $answers),
@@ -179,6 +183,16 @@ final class SurveyResponseDraftService
             $section,
             $claim,
         );
+        $this->announceStarted($survey, $existing);
+
+        return $record;
+    }
+
+    private function announceStarted(Survey $survey, ?SurveyResponseRecord $existing): void
+    {
+        if ($existing === null) {
+            $this->access->changed($survey, false);
+        }
     }
 
     /** Throws the unfinished response away (core soft delete, trigger `deleted`). */

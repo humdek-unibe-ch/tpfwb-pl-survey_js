@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A started response shows in Answers without a reload (F703).
 - Refusals carry their values instead of being read out of English messages (F740).
 - One install migration that creates `surveys`; the two follow-up migrations are gone (D346).
 - Unsynced browser answers of the same survey response win over an older server draft; a late server save does not mark newer answers as synced (F763).

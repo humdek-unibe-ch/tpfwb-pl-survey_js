@@ -194,16 +194,37 @@ final class SurveyResponseDraftServiceTest extends TestCase
         $this->service($store)->discard($this->survey(), $open);
     }
 
-    private function service(?SurveyResponseStore $store = null): SurveyResponseDraftService
+    public function testAStartedResponseIsAnnouncedToStaffOnce(): void
+    {
+        $survey = $this->survey();
+        $access = $this->createMock(SurveyAccessService::class);
+        $access->expects(self::once())->method('changed')->with($survey, false);
+
+        $this->service(access: $access)->save($survey, 'R_NEW', null, 'guest-1', ['q1' => 'a'], 1, 'de');
+    }
+
+    public function testALaterSaveAnnouncesNothing(): void
+    {
+        $survey = $this->survey();
+        $this->byResponseId['R_OPEN'] = $this->record('R_OPEN', 'updated', null, 'guest-1');
+        $access = $this->createMock(SurveyAccessService::class);
+        $access->expects(self::never())->method('changed');
+
+        $this->service(access: $access)->save($survey, 'R_OPEN', null, 'guest-1', ['q1' => 'a'], 1, null);
+    }
+
+    private function service(?SurveyResponseStore $store = null, ?SurveyAccessService $access = null): SurveyResponseDraftService
     {
         $store ??= $this->store();
         $normalizer = new SurveyAnswerNormalizer(new SurveyJsHtmlSanitizer());
+        $access ??= $this->createMock(SurveyAccessService::class);
 
         return new SurveyResponseDraftService(
             $normalizer,
             $store,
             new SurveyResponseService($normalizer, $this->createMock(SurveyAccessService::class), $store, $this->participantVersion()),
             $this->participantVersion(),
+            $access,
         );
     }
 
