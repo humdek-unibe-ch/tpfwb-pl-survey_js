@@ -10,6 +10,7 @@ namespace Humdek\SurveyJsBundle\Controller\Api\V1;
 
 use App\Exception\ServiceException;
 use Humdek\SurveyJsBundle\Entity\Survey;
+use Humdek\SurveyJsBundle\Exception\SurveyPublishRefusedException;
 use Humdek\SurveyJsBundle\Service\SurveyAccessService;
 use Humdek\SurveyJsBundle\Service\SurveyDashboardService;
 use Humdek\SurveyJsBundle\Service\SurveyEditorNames;
@@ -219,11 +220,11 @@ final class SurveysAdminController
         } catch (\DomainException $e) {
             // 409: a question with answers renamed or removed (issue #56).
             if ($e->getCode() === 409) {
-                return $this->replies->failure(self::REASON_ANSWERED_QUESTION_RENAMED, 'server.answered_question_renamed', 409, self::REASON_ANSWERED_QUESTION_RENAMED, messageParams: self::renamedNames($e->getMessage()));
+                return $this->replies->failure(self::REASON_ANSWERED_QUESTION_RENAMED, 'server.answered_question_renamed', 409, self::REASON_ANSWERED_QUESTION_RENAMED, messageParams: ['names' => self::refusalDetail($e)]);
             }
             // 422: a question takes a name the system uses as a column.
             if ($e->getCode() === 422) {
-                return $this->replies->failure(self::REASON_RESERVED_QUESTION_NAME, 'server.reserved_question_name', 422, self::REASON_RESERVED_QUESTION_NAME, messageParams: self::reservedProblems($e->getMessage()));
+                return $this->replies->failure(self::REASON_RESERVED_QUESTION_NAME, 'server.reserved_question_name', 422, self::REASON_RESERVED_QUESTION_NAME, messageParams: ['problems' => self::refusalDetail($e)]);
             }
             throw $e;
         }
@@ -307,8 +308,8 @@ final class SurveysAdminController
         } catch (\DomainException $e) {
             return match ($e->getCode()) {
                 404 => $this->replies->failure('not_found', 'server.not_found', 404),
-                409 => $this->replies->failure(self::REASON_ANSWERED_QUESTION_RENAMED, 'server.answered_question_renamed', 409, self::REASON_ANSWERED_QUESTION_RENAMED, messageParams: self::renamedNames($e->getMessage())),
-                422 => $this->replies->failure(self::REASON_RESERVED_QUESTION_NAME, 'server.reserved_question_name', 422, self::REASON_RESERVED_QUESTION_NAME, messageParams: self::reservedProblems($e->getMessage())),
+                409 => $this->replies->failure(self::REASON_ANSWERED_QUESTION_RENAMED, 'server.answered_question_renamed', 409, self::REASON_ANSWERED_QUESTION_RENAMED, messageParams: ['names' => self::refusalDetail($e)]),
+                422 => $this->replies->failure(self::REASON_RESERVED_QUESTION_NAME, 'server.reserved_question_name', 422, self::REASON_RESERVED_QUESTION_NAME, messageParams: ['problems' => self::refusalDetail($e)]),
                 default => throw $e,
             };
         }
@@ -594,24 +595,9 @@ final class SurveysAdminController
         return $this->replies->failure('no_grant', 'server.no_grant', 403);
     }
 
-    /** @return array{names: string} */
-    private static function renamedNames(string $message): array
+    private static function refusalDetail(\DomainException $e): string
     {
-        if (preg_match('/question name\(s\) "(.+)" already have stored responses/', $message, $match) === 1) {
-            return ['names' => $match[1]];
-        }
-
-        return ['names' => $message];
-    }
-
-    /** @return array{problems: string} */
-    private static function reservedProblems(string $message): array
-    {
-        if (preg_match('/^Cannot publish: (.+)\. Give these questions another name\.$/', $message, $match) === 1) {
-            return ['problems' => $match[1]];
-        }
-
-        return ['problems' => $message];
+        return $e instanceof SurveyPublishRefusedException ? $e->detail : $e->getMessage();
     }
 
     /** A response of this survey by record id (digits) or response id. */

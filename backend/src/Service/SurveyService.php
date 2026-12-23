@@ -11,6 +11,7 @@ namespace Humdek\SurveyJsBundle\Service;
 use App\Plugin\Data\PluginDataTableInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Humdek\SurveyJsBundle\Entity\Survey;
+use Humdek\SurveyJsBundle\Exception\SurveyPublishRefusedException;
 use Humdek\SurveyJsBundle\Repository\SurveyRepository;
 
 /**
@@ -225,13 +226,14 @@ final class SurveyService
 
         if ($removed !== []) {
             sort($removed);
-            throw new \DomainException(
+            throw new SurveyPublishRefusedException(
                 sprintf(
                     'Cannot publish: question name(s) "%s" already have stored responses and may not be renamed or removed. '
                     . 'Rename the question title instead (the title is only a display label), or add a new question with a new name.',
                     implode('", "', $removed)
                 ),
-                409
+                409,
+                implode('", "', $removed),
             );
         }
     }
@@ -271,9 +273,10 @@ final class SurveyService
         if ($invalid !== []) {
             $problems[] = sprintf('the name(s) "%s" may only use letters, digits, "_" and "." and must start with a letter', implode('", "', $invalid));
         }
-        throw new \DomainException(
+        throw new SurveyPublishRefusedException(
             'Cannot publish: ' . implode('; ', $problems) . '. Give these questions another name.',
-            422
+            422,
+            implode('; ', $problems),
         );
     }
 

@@ -13,6 +13,7 @@ use App\Exception\ServiceException;
 use App\Plugin\Data\PluginRecordFilesInterface;
 use Humdek\SurveyJsBundle\Entity\Survey;
 use Humdek\SurveyJsBundle\Exception\SurveyFileException;
+use Humdek\SurveyJsBundle\Exception\SurveyNotPublishedException;
 use Humdek\SurveyJsBundle\Exception\SurveySubmissionRejectedException;
 use Humdek\SurveyJsBundle\Service\SignedFileUrlService;
 use Humdek\SurveyJsBundle\Service\SurveyAccessService;
@@ -304,14 +305,15 @@ final class SurveysPublicController
             $draft = $this->draftService->save($survey, $responseId, $userId, $guestKey, $answers, $pageNo, $language, $rowKey, $settings->scope, $claim);
         } catch (SurveySubmissionRejectedException $e) {
             return $this->replies->failure($e->reason, $e->catalogueKey(), 409, $e->reason, $response, messageParams: $e->textParams);
-        } catch (\DomainException $e) {
+        } catch (SurveyNotPublishedException) {
+            return $this->replies->failure('response_forbidden', 'server.survey_no_published_version', 403, null, $response, messageParams: ['survey' => $survey->getSurveyId()]);
+        } catch (\DomainException) {
             return $this->replies->failure(
                 'response_forbidden',
-                str_contains($e->getMessage(), 'no published version') ? 'server.survey_no_published_version' : 'server.response_belongs_to_someone_else',
+                'server.response_belongs_to_someone_else',
                 403,
                 null,
                 $response,
-                messageParams: str_contains($e->getMessage(), 'no published version') ? ['survey' => $survey->getSurveyId()] : [],
             );
         }
         return $this->replies->success([...$this->draftPayload($draft), 'claim' => self::claimPayload($survey, $claim, $rowKey)], 200, $response);

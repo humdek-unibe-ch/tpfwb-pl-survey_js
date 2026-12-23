@@ -12,6 +12,7 @@ use Humdek\SurveyJsBundle\Service\SurveyAccessService;
 use App\Plugin\Data\PluginDataTableInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Humdek\SurveyJsBundle\Entity\Survey;
+use Humdek\SurveyJsBundle\Exception\SurveyPublishRefusedException;
 use Humdek\SurveyJsBundle\Service\SurveyVersion;
 use Humdek\SurveyJsBundle\Repository\SurveyRepository;
 use Humdek\SurveyJsBundle\Service\SurveyHistory;
@@ -66,9 +67,13 @@ final class SurveyServicePublishGuardTest extends TestCase
 
         $service = $this->buildService(completedRuns: 1);
 
-        $this->expectException(\DomainException::class);
-        $this->expectExceptionCode(409);
-        $service->publishDraft($survey, null);
+        try {
+            $service->publishDraft($survey, null);
+            self::fail('Expected the removal of an answered question to be blocked.');
+        } catch (SurveyPublishRefusedException $e) {
+            self::assertSame(409, $e->getCode(), 'an immutable-key violation must surface as HTTP 409');
+            self::assertSame('mood_score', $e->detail, 'the offending storage key must be named');
+        }
     }
 
     public function testPublishAllowsTitleOnlyChange(): void
@@ -150,9 +155,9 @@ final class SurveyServicePublishGuardTest extends TestCase
         try {
             $this->buildService(completedRuns: 0)->publishDraft($survey, null);
             self::fail('Expected a question named like a data column to be refused.');
-        } catch (\DomainException $e) {
+        } catch (SurveyPublishRefusedException $e) {
             self::assertSame(422, $e->getCode());
-            self::assertStringContainsString('"id_users", "response_id"', $e->getMessage(), 'every clashing name is listed');
+            self::assertSame('the name(s) "id_users", "response_id" are used by the system', $e->detail, 'every clashing name is listed');
         }
     }
 

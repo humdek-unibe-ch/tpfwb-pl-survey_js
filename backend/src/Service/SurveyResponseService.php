@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Humdek\SurveyJsBundle\Service;
 
 use Humdek\SurveyJsBundle\Entity\Survey;
+use Humdek\SurveyJsBundle\Exception\SurveyNotPublishedException;
 use Humdek\SurveyJsBundle\Exception\SurveySubmissionRejectedException;
 use App\Service\CMS\Effective\PublicSectionScope;
 
@@ -67,7 +68,7 @@ final class SurveyResponseService
         $own = $rowKey === null && $known !== null && !$known->isFinished() && $known->belongsTo($userId, $guestKey, $claim) ? $known : null;
         $version = $rowKey !== null ? $this->participantVersion->forLinkCode($survey, $userId, $keyedOwn) : $this->participantVersion->for($survey, $userId, $own);
         if ($version === null) {
-            throw new \DomainException(sprintf('Survey "%s" has no published version.', $survey->getSurveyId()));
+            throw new SurveyNotPublishedException($survey->getSurveyId());
         }
 
         if ((bool) ($enforce['editMode'] ?? false)) {
