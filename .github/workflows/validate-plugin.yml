@@ -291,11 +291,7 @@ jobs:
           npm run build
           npm pack --pack-destination "$GITHUB_WORKSPACE"
 
-      # Plugins do not (and must not) ship a lock file: the host
-      # provides the resolved versions of React / Mantine /
-      # @tpfwb/shared via its own root lock. `npm install` re-runs
-      # resolution against the plugin's `devDependencies` mirror,
-      # which is enough for typecheck + build in CI.
+      # The repository tracks lock files for local work; CI installs with npm install so that the plugin is checked against the versions its package.json allows.
       - name: Install dependencies
         working-directory: frontend
         run: npm install --no-audit --no-fund --legacy-peer-deps

@@ -1036,12 +1036,12 @@
     "realtimeTopics": [
         {
             "key": "surveys/{surveyId}/responses",
-            "description": "Realtime stream of new survey responses. New entries arrive without polling.",
+            "description": "Plugin events about the answers of a survey. The admin lists refresh through the host's change notices.",
             "requiredPermission": "surveyjs.survey.read"
         },
         {
             "key": "surveys/{surveyId}/editing",
-            "description": "Collaborative-edit presence + save notifications for the Survey Creator.",
+            "description": "Who else has the Survey Creator open.",
             "requiredPermission": "surveyjs.survey.update"
         }
     ],

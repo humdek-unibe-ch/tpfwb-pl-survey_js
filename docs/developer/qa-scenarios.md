@@ -201,7 +201,7 @@ Add `surveyjs.survey.update` and the update grant: Edit, Archive, Save draft and
 ### 4.4 Answers tab
 
 1. With `survey-analytics` installed, each question gets a chart (drawn with Chart.js).
-2. Submit a response in another browser: counts and charts update without a reload (Mercure).
+2. Submit a response in another browser: counts and charts update without a reload (live updates).
 3. Enter a record ID from the Data screen in **Look at one response**: the response is drawn read-only with its version; **PDF** downloads it (a printable page without `dompdf`). An unknown ID shows an error.
 
 ### 4.5 Versions tab

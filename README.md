@@ -7,7 +7,7 @@ SurveyJS v3 plugin for the TPF Workbench CMS. Provides:
 - Optional custom question types: GPX (Leaflet map preview), Video, voice recording (microphone), and Tiptap rich-text. Their button labels and hints are translated in the Creator (Translation tab, all SurveyJS languages), and the survey follows the page's language on web and in the app.
 - A standalone `gpx-map` style that draws a route from `sample_points` (a list of points or a GPX answer).
 - An interactive mobile renderer: the official SurveyJS runtime in a WebView (answers, progress, uploads, voice recording), following the app's language and light/dark mode; hosts without the mobile package fall back to "Open on web".
-- An Answers tab with charts, one response drawn as the survey with its PDF, and collaborative-edit notifications via Mercure. Answers are listed and exported in the core Data screen.
+- An Answers tab with charts, one response drawn as the survey with its PDF, and collaborative-edit notifications through the host's live updates. Answers are listed and exported in the core Data screen.
 
 > **Looking for end-user documentation?**
 > - **[Install guide](./docs/operations/install.md) — start here.** Three ways to install (two UI flows + one terminal one-liner).
@@ -38,7 +38,7 @@ node scripts/install-local.mjs --symlink
 npm --prefix frontend run dev:runtime
 ```
 
-Then open `http://localhost:3000/admin/plugins` and `http://localhost:3000/admin/plugins-host/tpfwb-pl-survey_js/surveys`. Plugin UI edits hot-reload through the dev server's SSE channel; backend edits require restarting the Symfony dev server. See [`docs/install.md`](./docs/operations/install.md#option-3--one-shot-install-from-the-terminal) for the full reference (every flag, every mode, every troubleshooting hint).
+Then open `http://localhost:3000/admin/plugins` and `http://localhost:3000/admin/plugins-host/tpfwb-pl-survey_js/surveys`. Plugin UI edits hot-reload through the dev server's SSE channel; backend edits require restarting the Symfony dev server. See [`docs/operations/install.md`](./docs/operations/install.md#option-3--one-shot-install-from-the-terminal) for the full reference (every flag, every mode, every troubleshooting hint).
 
 ### "Plugin could not be mounted — Expected v<version>"
 
@@ -86,7 +86,7 @@ tpfwb-pl-survey_js/
 
 ## Installation — pick one
 
-See [`docs/install.md`](./docs/operations/install.md) for the full guide. The TL;DR is:
+See [`docs/operations/install.md`](./docs/operations/install.md) for the full guide. The TL;DR is:
 
 | Option | Where    | Command                                                                                |
 | ------ | -------- | -------------------------------------------------------------------------------------- |
@@ -105,7 +105,7 @@ Option 4 also wires the local Composer / npm path repo (`--symlink`)
 to this repo root, so the host resolves the backend package via the
 root `composer.json` while the frontend keeps hot-reloading from the
 runtime dev server. See
-[`docs/install.md`](./docs/operations/install.md#option-3--one-shot-install-from-the-terminal)
+[`docs/operations/install.md`](./docs/operations/install.md#option-3--one-shot-install-from-the-terminal)
 for `--symlink` details.
 
 ## Build the `.tpfwbplugin`
@@ -143,7 +143,7 @@ node scripts/build-tpfwbplugin.mjs --mode standalone
 
 `TPFWB_PLUGIN_*_SIGNING_KEY` can also be set as a normal shell env
 variable; real `process.env` values always win over `.env`. CI just
-injects them as Actions secrets — see [`docs/secrets-setup.md`](./docs/operations/secrets-setup.md).
+injects them as Actions secrets — see [`docs/operations/secrets-setup.md`](./docs/operations/secrets-setup.md).
 
 The script:
 
@@ -180,8 +180,8 @@ Production hosts (`APP_ENV=prod`) refuse `keyId="dev"` outright for
 `official`/`reviewed` trust levels regardless of trusted-keys —
 use a real CI keypair via `TPFWB_SIGNING_KEY` +
 `TPFWB_SIGNING_KEY_ID`. See
-[`docs/secrets-setup.md`](./docs/operations/secrets-setup.md) and
-[`docs/publish.md`](./docs/operations/publish.md).
+[`docs/operations/secrets-setup.md`](./docs/operations/secrets-setup.md) and
+[`docs/operations/publish.md`](./docs/operations/publish.md).
 
 ## Publish a new version (automated)
 
@@ -236,13 +236,13 @@ Actions):
 
 Step-by-step walkthrough including key generation, GitHub UI
 clicks, and where to paste the public key on the host:
-**[`docs/secrets-setup.md`](./docs/operations/secrets-setup.md)**.
+**[`docs/operations/secrets-setup.md`](./docs/operations/secrets-setup.md)**.
 
 Without `REGISTRY_PUSH_TOKEN` the workflow still builds the
 `.tpfwbplugin` and attaches it to the GitHub Release; only the
 registry-side push is skipped (the workflow logs a warning summary).
 
-Full publish reference: [`docs/publish.md`](./docs/operations/publish.md).
+Full publish reference: [`docs/operations/publish.md`](./docs/operations/publish.md).
 
 For `archive.mode="connected"` releases, the plugin registry still
 publishes only discovery metadata plus frontend artifacts. The PHP
