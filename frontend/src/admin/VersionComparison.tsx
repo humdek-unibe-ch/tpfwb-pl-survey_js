@@ -136,7 +136,7 @@ function TranslationsCard({ languages }: { languages: ILanguageChanges[] }): Rea
         <Card withBorder p="sm">
             <Stack gap="xs">
                 <Text fw={600}>Translations</Text>
-                <Accordion multiple variant="contained" chevronPosition="left">
+                <Accordion multiple variant="contained" chevronPosition="left" keepMounted keepMountedMode="display-none">
                     {languages.map((language) => (
                         <Accordion.Item key={language.language} value={language.language}>
                             <Accordion.Control><LanguageHeader language={language} /></Accordion.Control>
