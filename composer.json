@@ -1,15 +1,15 @@
 {
     "name": "humdek/tpfwb-pl-survey_js",
-    "description": "TPF Workbench CMS plugin: SurveyJS v2 backend (Symfony bundle).",
+    "description": "TPF Workbench CMS plugin: SurveyJS v3 backend (Symfony bundle).",
     "type": "symfony-bundle",
     "license": "MPL-2.0",
     "version": "0.1.0",
     "require": {
         "php": ">=8.5",
-        "doctrine/dbal": "^4.4.3",
-        "doctrine/doctrine-bundle": "^3.2.2",
-        "doctrine/orm": "^3.6.3",
-        "justinrainbow/json-schema": "^6.8",
+        "doctrine/dbal": "^4.6.0",
+        "doctrine/doctrine-bundle": "^3.4.2",
+        "doctrine/orm": "^3.8.0",
+        "justinrainbow/json-schema": "^6.16",
         "symfony/config": "7.4.*",
         "symfony/dependency-injection": "7.4.*",
         "symfony/event-dispatcher": "7.4.*",
@@ -18,9 +18,9 @@
     },
     "require-dev": {
         "deptrac/deptrac": "^4.7",
-        "phpstan/phpstan": "^2.0",
-        "phpstan/phpstan-doctrine": "^2.0",
-        "phpunit/phpunit": "^12.0"
+        "phpstan/phpstan": "^2.4.1",
+        "phpstan/phpstan-doctrine": "^2.1.10",
+        "phpunit/phpunit": "^13.5.5"
     },
     "autoload": {
         "psr-4": {

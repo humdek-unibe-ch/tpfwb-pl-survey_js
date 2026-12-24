@@ -1,6 +1,6 @@
 # tpfwb-pl-survey_js
 
-SurveyJS v3 plugin for the TPF Workbench CMS. Provides:
+SurveyJS 3.5.0 plugin for the TPF Workbench CMS. Provides:
 
 - A Mantine-themed Survey Creator for admins (`survey-creator-react`).
 - A runtime SurveyJS style for the frontend (`survey-react-ui`).
