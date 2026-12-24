@@ -20,17 +20,11 @@ SPDX-License-Identifier: MPL-2.0
  * widgets, and unit tests.
  */
 
+import { isPublicId } from '@tpfwb/shared/plugin-sdk';
 import { csrfHeaders } from './csrf';
 import { claimHeaders, keepClaim, openClaim, type ISurveyClaim } from './claims';
 import { guestKeyHeaders } from './guestKey';
 import { extractUrlParams } from '../runtime/urlParams';
-
-/** Same shape as the host public id; plugin-sdk does not export `isPublicId`. */
-const PUBLIC_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-
-function isPublicRecordId(value: string): boolean {
-    return PUBLIC_ID.test(value);
-}
 
 /** The section a call is made for, as the host tells the plugin style. */
 export interface ISurveySectionRef {
@@ -283,7 +277,7 @@ export async function fetchEditableResponse(
     ref: ISurveySectionRef,
     responseId: string,
 ): Promise<IEditResponsePayload | null> {
-    const lookup: Record<string, string> = isPublicRecordId(responseId) || /^\d+$/.test(responseId)
+    const lookup: Record<string, string> = isPublicId(responseId) || /^\d+$/.test(responseId)
         ? { record_id: responseId }
         : { responseId };
     const res = await fetch(sectionUrl(surveyPath(key, '/edit'), ref, lookup), {

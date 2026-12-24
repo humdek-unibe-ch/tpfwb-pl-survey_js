@@ -9,14 +9,13 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Exercises the real host frontend with this plugin mounted:
  *   1. A QA admin logs in (perf budget: login).
- *   2. They open the plugin's consolidated admin page (perf budget: list).
- *   3. The public effect — the "SurveyJS" admin surface with a Designer
- *      tab — is asserted (canonical Testing Rule 17: assert the
- *      domain-visible effect, not a status code).
- *   4. When a QA survey id is supplied, the spec opens the Designer and
- *      asserts the SurveyJS Creator root (`.svc-creator`) actually mounts
- *      (perf budget: creator load) — proving the Creator renders, not just
- *      that the route resolves.
+ *   2. They open the plugin's survey list (perf budget: list).
+ *   3. The public effect — the Surveys admin surface — is asserted
+ *      (canonical Testing Rule 17: assert the domain-visible effect,
+ *      not a status code).
+ *   4. They open the Design tab of a survey (a supplied QA id, or a
+ *      survey created in this run) and the SurveyJS Creator root
+ *      (`.svc-creator`) mounts (perf budget: creator load).
  *
  * Requires a prepared QA stack + QA admin env (see tests/e2e/utils/env.ts).
  * Skips cleanly when that env is absent so it never fails on a machine
@@ -42,24 +41,22 @@ test.describe('golden: the SurveyJS Creator admin page loads for a manage-capabl
 
         await measure('surveyjsAdminList', PERF_BUDGETS.adminPagesListMs, async () => {
             await page.goto(env.adminPath);
-            // Public effect: the plugin's admin surface renders its Designer tab.
-            await expect(page.getByRole('tab', { name: /designer/i })).toBeVisible();
+            await expect(page.getByRole('heading', { name: 'Surveys' })).toBeVisible();
+            await expect(page.getByRole('button', { name: /new survey/i })).toBeVisible();
         });
 
-        if (env.surveyId) {
-            // Open the Creator on a known QA survey and assert the SurveyJS
-            // Creator root actually mounts — the meaningful "Creator works"
-            // signal (`.svc-creator` is survey-creator-react's stable root).
-            await measure('creatorLoad', PERF_BUDGETS.creatorLoadMs, async () => {
-                await page.goto(`${env.adminPath}?view=designer&id=${encodeURIComponent(env.surveyId as string)}`);
-                await expect(page.locator('.svc-creator, .svc-creator__content-wrapper').first()).toBeVisible();
-            });
-        } else {
-            // No seeded survey: still prove the Designer tab is interactive
-            // and the app does not error out when switching to it.
-            await page.getByRole('tab', { name: /designer/i }).click();
-            await expect(page).toHaveURL(/view=designer/);
-            await expect(page.getByText(/failed to load|something went wrong/i)).toHaveCount(0);
-        }
+        await measure('creatorLoad', PERF_BUDGETS.creatorLoadMs, async () => {
+            if (env.surveyId) {
+                await page.goto(`${env.adminPath}?view=design&id=${encodeURIComponent(env.surveyId)}`);
+            } else {
+                await page.getByRole('button', { name: /new survey/i }).click();
+                await page.getByLabel('Name').fill(`QA Creator ${Date.now()}`);
+                await page.getByRole('button', { name: /create and edit/i }).click();
+            }
+            await expect(page.getByRole('tab', { name: /^design$/i })).toBeVisible();
+            await expect(page.locator('.svc-creator, .svc-creator__content-wrapper').first()).toBeVisible();
+        });
+
+        await expect(page.getByText(/failed to load|something went wrong/i)).toHaveCount(0);
     });
 });

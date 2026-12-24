@@ -33,6 +33,7 @@ export const ALL_QUESTION_TYPES_SURVEY = {
                 { type: 'text', name: 'text_color', title: 'Color', inputType: 'color', startWithNewLine: false },
                 { type: 'text', name: 'text_range', title: 'Range', inputType: 'range' },
                 { type: 'comment', name: 'comment', title: 'Comment', placeholder: 'Several lines of text' },
+                { type: 'richtext', name: 'richtext', title: 'Rich text' },
                 {
                     type: 'multipletext',
                     name: 'multipletext',
@@ -59,6 +60,7 @@ export const ALL_QUESTION_TYPES_SURVEY = {
                 { type: 'boolean', name: 'boolean_radio', title: 'Yes/No as radio', renderAs: 'radio', startWithNewLine: false },
                 { type: 'boolean', name: 'boolean_checkbox', title: 'Yes/No as checkbox', renderAs: 'checkbox', label: 'I agree' },
                 { type: 'ranking', name: 'ranking', title: 'Ranking', choices: CHOICES },
+                { type: 'filter', name: 'filter', title: 'Filter', targetQuestion: 'checkbox' },
                 {
                     type: 'imagepicker',
                     name: 'imagepicker',
