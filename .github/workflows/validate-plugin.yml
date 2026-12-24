@@ -45,7 +45,7 @@ jobs:
     name: Manifest schema + ownership
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Try to pull the host's manifest schema from the public host repo
       # when available. When the host repo is private (most internal
@@ -78,7 +78,7 @@ jobs:
 
       - name: Checkout host (for JSON Schemas)
         id: host-checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         continue-on-error: true
         with:
           repository: humdek-unibe-ch/tpfwb-backend
@@ -86,7 +86,7 @@ jobs:
           path: .host
 
       - name: Set up Node 26
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
 
@@ -154,7 +154,7 @@ jobs:
     name: DB naming convention
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Plural lowercase_snake_case table names
         run: |
           set -euo pipefail
@@ -211,9 +211,9 @@ jobs:
     name: Backend (composer install + PHPStan)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up PHP 8.5
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.5'
           extensions: ctype, iconv, intl, mbstring, json, pdo, pdo_mysql, sodium
@@ -221,7 +221,7 @@ jobs:
           tools: composer:v2
 
       - name: Cache Composer
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.composer/cache
           key: composer-${{ runner.os }}-${{ hashFiles('composer.json') }}
@@ -247,8 +247,8 @@ jobs:
     name: Frontend npm package
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
 
@@ -277,7 +277,7 @@ jobs:
           echo "Resolved tpfwb-shared ref: ${REF} (build branch: ${BRANCH})"
 
       - name: Checkout shared (for the branch-matched SDK build)
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: humdek-unibe-ch/tpfwb-shared
           ref: ${{ steps.shared-ref.outputs.ref }}
@@ -300,7 +300,7 @@ jobs:
         working-directory: frontend
         run: |
           set -euo pipefail
-          SHARED_TGZ="$(ls "$GITHUB_WORKSPACE"/tpfwb-shared-*.tgz | head -1)"
+          SHARED_TGZ="$(find "$GITHUB_WORKSPACE" -maxdepth 1 -name 'tpfwb-shared-*.tgz' | head -1)"
           echo "Overriding @tpfwb/shared with $SHARED_TGZ"
           npm install --no-save --no-audit --no-fund --legacy-peer-deps "$SHARED_TGZ"
 
@@ -344,8 +344,8 @@ jobs:
     name: Mobile npm package
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
 
@@ -372,7 +372,7 @@ jobs:
           echo "Resolved tpfwb-shared ref: ${REF} (build branch: ${BRANCH})"
 
       - name: Checkout shared (for the branch-matched SDK build)
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: humdek-unibe-ch/tpfwb-shared
           ref: ${{ steps.shared-ref.outputs.ref }}
@@ -394,7 +394,7 @@ jobs:
         working-directory: mobile
         run: |
           set -euo pipefail
-          SHARED_TGZ="$(ls "$GITHUB_WORKSPACE"/tpfwb-shared-*.tgz | head -1)"
+          SHARED_TGZ="$(find "$GITHUB_WORKSPACE" -maxdepth 1 -name 'tpfwb-shared-*.tgz' | head -1)"
           echo "Overriding @tpfwb/shared with $SHARED_TGZ"
           npm install --no-save --no-audit --no-fund --legacy-peer-deps "$SHARED_TGZ"
 
