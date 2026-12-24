@@ -17,7 +17,7 @@ This page summarizes the plugin's declared contract. `plugin.json` is authoritat
 | `version` | 0.1.0 |
 | `pluginApiVersion` | 0.1.0 (restarted with the product; same host plugin API surface as before: record writer, data tables, record files, caller, resource service, public-section helpers, `ServiceException`, `security.requestHeaders`, route `permissions` only, `texts` — see [Texts](#texts)). The web host loads it only with `@tpfwb/shared` 0.1.0 or newer |
 | `compatibility.tpfwb` | `>=0.1.0 <0.2.0` (rebrand range between parts; the plugin-API axis, not the core axis, is the breakage contract). |
-| `compatibility` (runtime) | php `^8.5`, node `^26`, react `^19`, reactNative `^0.83`, expoSdk `^55`, mobile `>=0.4.0` (mobile renderer contract: navigate, ui, requestPermission, upload, plugin storage are required; a missing one is a visible error) |
+| `compatibility` (runtime) | php `^8.5`, node `^26`, react `^19`, reactNative `^0.88`, expoSdk `^58`, mobile `>=0.4.0` (mobile renderer contract: navigate, ui, requestPermission, upload, plugin storage are required; a missing one is a visible error) |
 | `archive.mode` | `connected` (PHP bundle installed by Composer from this repo; registry ships discovery metadata + frontend artifacts) |
 
 It declares a conflict with the legacy `sh-shp-survey_js` plugin (replaced by this v2 plugin).

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: the manifest declares React Native `^0.88` and Expo `^58`, the versions of the app; the manager would have refused the plugin with the new mobile preview
+- `package-audit` fails a pull request on a high or critical hole in a shipped package; updates arrive as one pull request a week (D373)
 - Packages raised for release 0.1.0: SurveyJS 3.5.0, `@tpfwb/shared` 0.1.11, TypeScript 6.0.3, Vite 8, Vitest 5, PHPUnit 13.5; GitHub Actions pinned to exact commits (D374). The web API uses `isPublicId` from `@tpfwb/shared/plugin-sdk` (F702). The manifest schema copy names the six section settings, including `track_clicks` (F701).
 - A started response shows in Answers without a reload (F703).
 - Refusals carry their values instead of being read out of English messages (F740).

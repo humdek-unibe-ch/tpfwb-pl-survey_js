@@ -113,8 +113,14 @@ describe('SurveyJS plugin.json release contract', () => {
         // MOBILE_RENDERER_VERSION; 0.4.0 has upload, permissions and device storage).
         // `build-plugin-release.mjs` maps this field into the published release
         // descriptor the gate reads.
-        expect(manifest.compatibility.reactNative).toBeTruthy();
-        expect(manifest.compatibility.expoSdk).toBeTruthy();
+        // The app runs Expo 58 with React Native 0.88 (D371); the range here must
+        // follow the peer range of `mobile/package.json`.
+        expect(manifest.compatibility.reactNative).toBe('^0.88');
+        expect(manifest.compatibility.expoSdk).toBe('^58');
+        const mobilePackage = JSON.parse(
+            readFileSync(path.resolve(here, '..', '..', 'mobile', 'package.json'), 'utf8'),
+        ) as { peerDependencies: Record<string, string> };
+        expect(mobilePackage.peerDependencies['react-native']).toMatch(/^\^0\.88\./);
         expect(manifest.compatibility.mobile).toBe('>=0.4.0');
     });
 

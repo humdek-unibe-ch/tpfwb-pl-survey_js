@@ -16,8 +16,8 @@
         "php": "^8.5",
         "node": "^26",
         "react": "^19",
-        "reactNative": "^0.83",
-        "expoSdk": "^55",
+        "reactNative": "^0.88",
+        "expoSdk": "^58",
         "mobile": ">=0.4.0"
     },
     "dependencies": [],
