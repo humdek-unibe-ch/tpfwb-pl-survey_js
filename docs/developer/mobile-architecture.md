@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Plugin developers and technical operators.
 Status: active.
 Applies to: `@tpfwb/pl-survey_js-mobile` >= 0.1.0 (mobile renderer contract `MOBILE_RENDERER_VERSION` 0.4.0 for uploads, permissions, device storage, navigate and ui — required, not degraded; bridge protocol 3).
-Last verified: 2026-12-21 (custom-question host texts in `INIT`); 2026-12-17 (submit sends `pagePrompt()` as `prompt`; `@tpfwb/shared` 0.1.3); 2026-12-12 (rebrand package version 0.1.0); 2026-12-10 (plugin texts through the optional `host.text`, `INIT` texts without English in the WebView; task `2026-12-04-text-store` part 7); 2026-12-08 (architecture cleanup part 4: ESLint exception list empty; `stripHtmlToText` from plugin-sdk); 2026-12-08 (structure checks: ESLint layer rules, task `2026-12-07-structure-checks`); 2026-12-05 (no host degrade paths; required host features); 2026-12-04 (guest secrets only as declared headers); 2026-12-03 (guest key and claim token); the rest 2026-12-01.
+Last verified: 2026-12-24 (guest key read each time a survey opens, forgotten after logout and server switch); 2026-12-21 (custom-question host texts in `INIT`); 2026-12-17 (submit sends `pagePrompt()` as `prompt`; `@tpfwb/shared` 0.1.3); 2026-12-12 (rebrand package version 0.1.0); 2026-12-10 (plugin texts through the optional `host.text`, `INIT` texts without English in the WebView; task `2026-12-04-text-store` part 7); 2026-12-08 (architecture cleanup part 4: ESLint exception list empty; `stripHtmlToText` from plugin-sdk); 2026-12-08 (structure checks: ESLint layer rules, task `2026-12-07-structure-checks`); 2026-12-05 (no host degrade paths; required host features); 2026-12-04 (guest secrets only as declared headers); 2026-12-03 (guest key and claim token); the rest 2026-12-01.
 Source of truth: `mobile/src/`, the WebView runtime bundle, `@tpfwb/shared` `plugin-sdk`, and the host `tpfwb-mobile`.
 
 The mobile renderer hosts the **official SurveyJS web runtime**
@@ -150,8 +150,12 @@ a random 128-bit id kept in the plugin's device storage (`getPluginStorage`,
 C29, per server and user, emptied on sign-out), like the web keeps it in the
 browser, so a guest finds an unfinished survey again after the app was closed;
 a signed-in participant is found by their account. It is not an auth token: it
-only ties a guest to their own unfinished answers. An app without device
-storage keeps it for the run.
+only ties a guest to their own unfinished answers. `restoreGuestKey()` reads
+the key from the device each time a survey opens. After a logout or a server
+switch the storage is empty: the key and the claim tokens in memory are then
+forgotten too, and a new key is made and stored. A guest who signs in on the
+same server keeps the key and the claim tokens, so the server hands them their
+unfinished survey.
 
 Not sent yet: `language_id` (the host seeds only the locale code; labels fall
 back to the stored text) and the page's route parameters.

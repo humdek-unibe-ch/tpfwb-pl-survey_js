@@ -5,7 +5,8 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * Guest secrets in the app: an app without a secure random source takes its
  * guest key from the server, and the claim token of a link code's response is
- * kept in the plugin's device storage.
+ * kept in the plugin's device storage. A logout and a server switch forget both
+ * (the host empties the storage); a guest who signs in keeps them.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -18,9 +19,11 @@ describe('guest secrets in the app', () => {
     const items: Record<string, string> = {};
     const requests: IMobileHostRequest[] = [];
     const replies: unknown[] = [];
+    let token: string | null = null;
+    let server = 'https://cms.example.com';
     const host: IMobileHostServices = {
-        apiBaseUrl: () => 'https://cms.example.com',
-        getAccessToken: () => null,
+        apiBaseUrl: () => server,
+        getAccessToken: () => token,
         request: async <TData>(req: IMobileHostRequest): Promise<IMobileHostResponse<TData>> => {
             requests.push(req);
             return { ok: true, status: 200, data: { data: replies.shift() } as TData };
@@ -37,10 +40,19 @@ describe('guest secrets in the app', () => {
         }),
     };
 
+    /** What the app does at logout and server switch; the storage of another user is empty too. */
+    const emptyStorage = () => {
+        for (const key of Object.keys(items)) delete items[key];
+    };
+    const sent = (header: string) => requests.at(-1)?.headers?.[header];
+
     beforeEach(() => {
         vi.resetModules();
-        for (const key of Object.keys(items)) delete items[key];
+        emptyStorage();
         requests.length = 0;
+        replies.length = 0;
+        token = null;
+        server = 'https://cms.example.com';
     });
     afterEach(() => vi.unstubAllGlobals());
 
@@ -90,5 +102,84 @@ describe('guest secrets in the app', () => {
         expect(requests[0]?.headers).not.toHaveProperty('X-SurveyJs-Claim-Token');
         expect(requests[2]?.headers?.['X-SurveyJs-Claim-Token']).toBe(claim.token);
         expect(requests[2]?.query?.responseId).toBe('R_1');
+    });
+
+    it('forgets the guest and the claim after a logout', async () => {
+        const api = await import('../../src/api/surveys');
+        token = 'jwt';
+        await api.restoreGuestKey(host);
+        replies.push({ responseId: 'R_1', claim }, { state: {} });
+        await api.saveProgress(host, 'SV_1', ref, { pageNo: 0, payload: {} });
+        const before = sent('X-SurveyJs-Guest-Key');
+        expect(before).toMatch(/^[0-9a-f]{32}$/);
+
+        emptyStorage();
+        token = null;
+        await api.restoreGuestKey(host);
+        await api.loadPublishedSurvey(host, 'SV_1', ref);
+
+        expect(sent('X-SurveyJs-Guest-Key')).toMatch(/^[0-9a-f]{32}$/);
+        expect(sent('X-SurveyJs-Guest-Key')).not.toBe(before);
+        expect(sent('X-SurveyJs-Guest-Key')).toBe(items.guest_key);
+        expect(requests.at(-1)?.headers).not.toHaveProperty('X-SurveyJs-Claim-Token');
+    });
+
+    it('forgets a guest whose storage was emptied', async () => {
+        const api = await import('../../src/api/surveys');
+        await api.restoreGuestKey(host);
+        const before = items.guest_key;
+
+        emptyStorage();
+        await api.restoreGuestKey(host);
+
+        expect(items.guest_key).toMatch(/^[0-9a-f]{32}$/);
+        expect(items.guest_key).not.toBe(before);
+    });
+
+    it('forgets the guest on another server', async () => {
+        const api = await import('../../src/api/surveys');
+        await api.restoreGuestKey(host);
+        replies.push({ responseId: 'R_1', claim }, { state: {} });
+        await api.saveProgress(host, 'SV_1', ref, { pageNo: 0, payload: {} });
+        const before = sent('X-SurveyJs-Guest-Key');
+
+        emptyStorage();
+        server = 'https://other.example.com';
+        await api.restoreGuestKey(host);
+        await api.loadPublishedSurvey(host, 'SV_1', ref);
+
+        expect(sent('X-SurveyJs-Guest-Key')).toMatch(/^[0-9a-f]{32}$/);
+        expect(sent('X-SurveyJs-Guest-Key')).not.toBe(before);
+        expect(sent('X-SurveyJs-Guest-Key')).toBe(items.guest_key);
+        expect(requests.at(-1)?.headers).not.toHaveProperty('X-SurveyJs-Claim-Token');
+    });
+
+    it('a guest who signs in keeps the key and the claim', async () => {
+        const api = await import('../../src/api/surveys');
+        await api.restoreGuestKey(host);
+        replies.push({ responseId: 'R_1', claim }, { state: { claimKey: claim.key } });
+        await api.saveProgress(host, 'SV_1', ref, { pageNo: 0, payload: {} });
+        const before = sent('X-SurveyJs-Guest-Key');
+
+        emptyStorage();
+        token = 'jwt';
+        await api.restoreGuestKey(host);
+        await api.loadPublishedSurvey(host, 'SV_1', ref);
+
+        expect(before).toMatch(/^[0-9a-f]{32}$/);
+        expect(sent('X-SurveyJs-Guest-Key')).toBe(before);
+        expect(sent('X-SurveyJs-Claim-Token')).toBe(claim.token);
+        expect(items.guest_key).toBe(before);
+    });
+
+    it('two surveys opened together share one key', async () => {
+        const api = await import('../../src/api/surveys');
+        await Promise.all([api.restoreGuestKey(host), api.restoreGuestKey(host)]);
+        replies.push({ state: {} }, { state: {} });
+        await api.loadPublishedSurvey(host, 'SV_1', ref);
+        await api.loadPublishedSurvey(host, 'SV_2', { ...ref, sectionId: 4142 });
+
+        expect(items.guest_key).toMatch(/^[0-9a-f]{32}$/);
+        expect(requests.map((req) => req.headers?.['X-SurveyJs-Guest-Key'])).toEqual([items.guest_key, items.guest_key]);
     });
 });
