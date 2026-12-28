@@ -131,7 +131,10 @@ const PLUGIN_API_PATH = '/cms-api/v1/plugins/tpfwb-pl-survey_js';
  * it on the device ({@link restoreGuestKey}); it is not an auth token.
  */
 let guestKey: string | null = null;
+/** The read that is running now, if any. */
 let guestKeyRestore: Promise<void> | null = null;
+/** The server and sign-in state the key in memory was read for. */
+let keySession: { server: string; signedIn: boolean } | null = null;
 
 const PLUGIN_ID = 'tpfwb-pl-survey_js';
 const GUEST_KEY_ITEM = 'guest_key';
@@ -139,37 +142,63 @@ const CLAIM_ITEM = 'claim_';
 
 export { REASON_STARTED_ELSEWHERE } from './reasons';
 
+const claimTokens = new Map<string, string>();
+/** The link code each section is open with now, as the server names it. */
+const claimKeyOfSection = new Map<number, string>();
+
 /**
  * Reads the guest key from the plugin's device storage (host service C29), or
- * makes and stores one, once per app run, so a guest finds their unfinished
- * survey again after the app was closed. An app without a secure random source
+ * makes and stores one, each time a survey opens, so a guest finds their
+ * unfinished survey again after the app was closed. After a logout or a server
+ * switch the storage is empty: the key and the claim tokens in memory are then
+ * forgotten and a new key is made. An app without a secure random source
  * sends none at first; the server then makes it ({@link adoptGuestKey}).
  * Plugin storage is required (`compatibility.mobile` >= 0.4.0); there is no
  * in-memory-only path for a host without it.
+ *
+ * One read at a time: two surveys on one page must end with the same key.
  */
 export function restoreGuestKey(host: IMobileHostServices): Promise<void> {
-    guestKeyRestore ??= (async () => {
-        if (typeof host.getPluginStorage !== 'function') {
-            throw new SurveyHostError(
-                'SurveyJS needs plugin storage on the device (update the TPF Workbench mobile app).',
-                500,
-                'host_storage_required',
-            );
-        }
-        const storage = host.getPluginStorage(PLUGIN_ID);
-        try {
-            const stored = await storage.getItem(GUEST_KEY_ITEM);
-            if (stored && /^[a-f0-9]{32}$/i.test(stored)) {
-                guestKey = stored;
-                return;
-            }
-        } catch {
-            // Read failed; try to make a fresh key below.
-        }
-        const made = newGuestKey();
-        if (made !== null) await adoptGuestKey(host, made);
-    })();
+    guestKeyRestore ??= readGuestKey(host).finally(() => {
+        guestKeyRestore = null;
+    });
     return guestKeyRestore;
+}
+
+async function readGuestKey(host: IMobileHostServices): Promise<void> {
+    if (typeof host.getPluginStorage !== 'function') {
+        throw new SurveyHostError(
+            'SurveyJS needs plugin storage on the device (update the TPF Workbench mobile app).',
+            500,
+            'host_storage_required',
+        );
+    }
+    const session = { server: host.apiBaseUrl(), signedIn: host.getAccessToken() !== null };
+    const sameServer = keySession?.server === session.server;
+    const sameSession = sameServer && keySession?.signedIn === session.signedIn;
+    // A guest who signs in keeps the key: the server hands them their unfinished survey.
+    const guestSignedIn = sameServer && keySession?.signedIn === false && session.signedIn;
+
+    let stored: string | null;
+    try {
+        const value = await host.getPluginStorage(PLUGIN_ID).getItem(GUEST_KEY_ITEM);
+        stored = value && /^[a-f0-9]{32}$/i.test(value) ? value : null;
+    } catch {
+        stored = sameSession ? guestKey : null;
+    }
+
+    // The app empties the storage at logout and server switch. What is no longer there is forgotten here too (D42).
+    if (stored !== null ? stored !== guestKey : !guestSignedIn) {
+        guestKey = stored;
+        claimTokens.clear();
+        claimKeyOfSection.clear();
+    }
+    keySession = session;
+
+    if (stored === null) {
+        guestKey ??= newGuestKey();
+        if (guestKey !== null) await store(host, GUEST_KEY_ITEM, guestKey);
+    }
 }
 
 /** Keeps the first guest key of this app, its own or the server's. */
@@ -204,10 +233,6 @@ export interface ISurveyClaim {
     key: string;
     token: string;
 }
-
-const claimTokens = new Map<string, string>();
-/** The link code each section is open with now, as the server names it. */
-const claimKeyOfSection = new Map<number, string>();
 
 async function openClaim(host: IMobileHostServices, ref: ISurveySectionRef, key: string | null | undefined): Promise<void> {
     if (!key) {
